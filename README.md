@@ -118,15 +118,11 @@ Claude Code 세션을 여러 개 동시에 돌리면, 세션마다 "이 훅은 �
 ### 1. Claude Code 모드 (꼭 필요)
 
 ```sh
-claude plugin install concept-board --marketplace wkdwlgus/concept-board
+claude plugin marketplace add wkdwlgus/concept-board
+claude plugin install concept-board@concept-board
 ```
 
-Claude Code 안에서는 이렇게 한다.
-
-```text
-/plugin marketplace add wkdwlgus/concept-board
-/plugin install concept-board@concept-board
-```
+설치 끝에 "userConfig option not yet set" 줄이 나오면 절약 모드 설정 이야기다. 그대로 두면 꺼짐이다.
 
 설치한 뒤 새로 연 세션부터 동작한다.
 
