@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개념 보드</title>
+<style>
+@font-face{font-family:Gaegu;font-weight:700;src:url(./vendor/gaegu-subset.woff2) format('woff2')}
+/* 시안의 색 변수를 Orca 가 넣는 --orca-* 로 잇는다. 둘째 인자는 시안의 기본값 */
+:root{--background:var(--orca-background,#fff);--foreground:var(--orca-foreground,#171717);--card:var(--orca-card,var(--orca-background,#fff));--card-foreground:var(--orca-card-foreground,#171717);--popover:var(--orca-popover,var(--card));--popover-foreground:var(--orca-popover-foreground,#171717);--primary:var(--orca-primary,#171717);--primary-foreground:var(--orca-primary-foreground,#fff);--muted:var(--orca-muted,#f5f5f5);--muted-foreground:var(--orca-muted-foreground,#737373);--accent:var(--orca-accent,#f5f5f5);--accent-foreground:var(--orca-accent-foreground,#171717);--border:var(--orca-border,#e5e5e5);--destructive:var(--orca-destructive,#dc2626);--ring:var(--orca-ring,#a3a3a3);--radius:var(--orca-radius,8px);--font-sans:var(--orca-font-sans,system-ui,sans-serif);--font-mono:var(--orca-font-mono,monospace);--chalk:#1d2721}
+[hidden]{display:none!important}
+/* 스크롤 막대도 Orca 테마를 따른다 */
+html.dark{color-scheme:dark}html.light{color-scheme:light}
+body{margin:0;padding:12px;background:var(--background,#fff);color:var(--foreground,#171717);font-family:var(--font-sans,system-ui,sans-serif);font-size:13px}
+.frame{position:relative;max-width:1600px;margin:0 auto;border:1px solid var(--border,#e5e5e5);border-radius:var(--radius,8px);background:var(--card,#fff);color:var(--card-foreground,#171717)}
+.bar{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border,#e5e5e5);font-weight:600}
+.bar small{font-weight:400;color:var(--muted-foreground,#737373)}
+.bar .use{margin-left:8px;cursor:help;font-variant-numeric:tabular-nums}.bar .saver{margin-left:6px;padding:0 6px;border-radius:99px;border:1px solid currentColor;font-size:11px}
+.bar .rej{color:var(--destructive,#dc2626);margin-left:6px;cursor:help}
+.now{padding:10px 12px 0;border-bottom:1px solid var(--border,#e5e5e5)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.head>div{min-width:0}
+.now h3{margin:2px 0 0;font-size:17px}.meta{color:var(--muted-foreground,#737373);font-size:11px}
+.pill{display:inline-block;font-size:11px;padding:0 6px;border-radius:99px;background:var(--primary,#171717);color:var(--primary-foreground,#fff);margin-right:4px}
+/* 되묻기·대신 그림 표시: 제목과 썸네일 겉에 보이게 (설계 7-2) */
+.mark{display:inline-block;font-family:var(--font-sans,system-ui,sans-serif);font-size:11px;font-weight:600;letter-spacing:0;padding:0 7px;border-radius:99px;border:1px solid currentColor;margin-left:6px;vertical-align:2px;line-height:1.5}
+.mark.hard{color:#d97706}.mark.new{color:var(--primary,#171717)}.mark.fb{color:var(--destructive,#dc2626)}
+.card .mark{margin:0 4px 2px 0;vertical-align:0}
+.pager{float:right;font-size:11px;color:var(--muted-foreground,#737373);margin-left:8px}
+.pager button,.more{border:1px solid var(--border,#e5e5e5);background:transparent;color:inherit;font:inherit;border-radius:4px;cursor:pointer;padding:0 6px}
+.more{display:block;margin:6px auto 0;font-size:11px;color:var(--muted-foreground,#737373);padding:2px 10px}
+.seg{display:inline-flex;flex:none;padding:2px;border-radius:7px;background:var(--muted,#f5f5f5)}
+.seg button{padding:3px 10px;border:0;border-radius:5px;background:transparent;color:var(--muted-foreground,#737373);font:inherit;font-size:11.5px;cursor:pointer}
+.seg button.on{background:var(--card,#fff);color:var(--foreground,#171717);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+/* 그림 칸과 부품 목록. 좁으면 목록이 아래, 넓으면(760px 이상) 오른쪽 290px. 목록 칸은 처음부터 자리를 잡아 눌러도 그림 크기가 바뀌지 않는다.
+   목록은 정해진 높이(좁으면 --lh, 넓으면 그림 칸과 같은 --h) 안에서만 스크롤하고 패널 전체로 번지지 않는다(panel.js fit) */
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px;align-items:start}
+.list{overflow:auto;overscroll-behavior:contain;padding-right:2px;max-height:var(--lh,320px)}
+@media (min-width:760px){.stage{grid-template-columns:minmax(0,1fr) 290px}.list{max-height:var(--h,520px);position:sticky;top:8px}}
+.list h4{margin:2px 0 6px;font-size:11.5px;color:var(--muted-foreground,#737373);font-weight:600}
+/* 그림 칸: 폭과 높이에 맞춰 비율을 지키며 커지고 작아진다. 글자가 하한보다 작아질 만큼이면 줄이지 않고 칸 안에서 스크롤한다(panel.js fit) */
+#main{overflow:auto;border-radius:8px}
+#main svg{display:block;margin:0 auto}
+#main svg.st-chalk{background:var(--chalk);border-radius:8px}
+#main:focus-visible{outline:2px solid var(--ring,#a3a3a3);outline-offset:2px}
+#main.full{position:fixed;inset:0;z-index:10;margin:0;padding:12px;background:var(--card,#fff);height:auto!important}
+.grip{height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:4px}
+.grip::before{content:"";width:44px;height:4px;border-radius:2px;background:var(--border,#e5e5e5)}
+.grip:hover::before,.grip:focus-visible::before{background:var(--ring,#a3a3a3)}
+.grip:focus-visible{outline:none}
+/* 목록 줄: 번호 · 이름 · 종류 칩 · 한 줄 정체. 고른 줄은 그 자리에서 펼쳐진다(높이 0fr → 1fr) */
+.item{border:1px solid var(--border,#e5e5e5);border-radius:9px;margin-bottom:6px;transition:border-color .25s,background .25s,border-left-width .2s,margin .3s}
+.item .row{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;cursor:pointer;border-radius:8px;transition:padding .3s ease}
+/* 마우스로 누를 때는 테두리 없이(고른 줄은 종류색 왼쪽 띠로 충분), 키보드로 옮길 때만 종류색 얇은 링 */
+.item .row:focus{outline:none}.item .row:focus-visible{box-shadow:inset 0 0 0 2px var(--kc,#64748b)}
+.item .n{flex:none;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.item b{font-size:12.5px}
+.item .kk,.item .oth{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;margin-left:4px;vertical-align:1px;line-height:1.5}
+.item .kk{color:#fff}.item .oth{border:1px solid var(--border,#e5e5e5);color:var(--muted-foreground,#737373)}
+.item .one{font-size:11.5px;color:var(--muted-foreground,#737373);margin-top:1px;line-height:1.4;max-height:4.2em;overflow:hidden;transition:max-height .3s ease,opacity .25s ease,margin-top .3s ease}
+/* 한 줄이 펼쳐져 있으면 나머지는 번호 · 이름 · 종류 칩 한 줄로 줄여 펼친 줄과 한 화면에 들어오게 한다 */
+.list.opened .item:not(.open) .one{max-height:0;opacity:0;margin-top:0}
+.list.opened .item:not(.open) .row{padding:4px 9px}
+.list.opened .item:not(.open){margin-bottom:4px}
+.item.hover{border-color:var(--ring,#a3a3a3);background:var(--accent,#f5f5f5)}
+.item.open{border-color:var(--kc,#64748b);border-left-width:4px}
+.item .xp{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s ease,opacity .25s ease;font-size:12px;line-height:1.5}
+.item .xp>div{overflow:hidden;min-height:0}
+.item.open .xp{grid-template-rows:1fr;opacity:1}
+.xp dl{margin:0;padding:0 10px 4px 37px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:start}
+/* 항목 제목은 칩으로 감싸 내용과 한눈에 구분되게 한다 */
+.xp dt{justify-self:start;padding:0 6px;border-radius:4px;background:var(--muted,#f5f5f5);color:var(--muted-foreground,#737373);font-size:11px;font-weight:600;line-height:1.7;white-space:nowrap}.xp dd{margin:0;color:var(--popover-foreground,#171717)}
+.xp .foot{margin:6px 10px 10px 37px;padding-top:6px;border-top:1px dashed var(--border,#e5e5e5);font-size:11px;color:var(--muted-foreground,#737373)}
+.xp a,.also a{color:inherit;text-decoration:underline;cursor:pointer}
+.io{font-family:var(--font-mono,monospace);font-size:11px}.io b{font-family:var(--font-sans,sans-serif);color:var(--muted-foreground,#737373);margin:0 3px;font-size:11px}
+.crumb span{display:inline-block;background:var(--muted,#f5f5f5);border-radius:4px;padding:0 5px;margin:1px 0;font-family:var(--font-mono,monospace);font-size:11px}
+.crumb b{color:var(--muted-foreground,#737373);font-weight:400;margin:0 2px;font-size:11px}
+.guess{color:var(--destructive,#dc2626)}
+/* 재생 단계 설명: 바뀔 때 살짝 사라졌다 나타난다 */
+.cap{min-height:20px;padding:8px 0;font-size:12.5px;transition:opacity .2s}.cap.fade{opacity:0}
+.cap:not(.step){color:var(--muted-foreground,#737373);font-size:11.5px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 10px;border-top:1px solid var(--border,#e5e5e5)}
+.lens{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted-foreground,#737373)}
+.lens button{border:1px solid var(--border,#e5e5e5);background:transparent;border-radius:99px;padding:2px 8px;font:inherit;font-size:11px;color:inherit;cursor:pointer}
+.lens button i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.lens button.on{border-color:var(--foreground,#171717);color:var(--foreground,#171717);font-weight:600}
+.play{display:flex;gap:6px;align-items:center}
+.play button{border:1px solid var(--border,#e5e5e5);background:var(--card,#fff);border-radius:7px;padding:4px 10px;font:inherit;font-size:12px;color:inherit;cursor:pointer}
+.play button.main{background:var(--primary,#171717);color:var(--primary-foreground,#fff);border-color:transparent}
+/* ---- 그림 안 글 · 모양 (draw.js). 손그림은 Gaegu, 깔끔 · 칠판은 시스템 글꼴. 작은 글은 하한 배율 0.875 에서도 11px 이상(12.6px 이상) ---- */
+svg .t{font-family:Gaegu,sans-serif;font-weight:700;font-size:16px;letter-spacing:-.06em;fill:var(--foreground,#171717);paint-order:stroke;stroke:var(--card,#fff);stroke-width:4px;stroke-linejoin:round}
+svg .s{font-family:var(--font-sans,system-ui,sans-serif);font-size:13px;fill:var(--muted-foreground,#737373)}
+svg .chip,svg .nb text{font-family:var(--font-sans,system-ui,sans-serif);font-size:12.6px;font-weight:700}
+svg .lt{font-family:var(--font-mono,monospace);font-size:13px;fill:var(--muted-foreground,#737373)}
+svg .lane rect{fill:var(--muted,#f5f5f5);opacity:.55;stroke:var(--border,#e5e5e5)}
+/* 화살표 글: 회색(muted)은 어두운 테마에서 배경에 묻혀 글자색 쪽으로 섞는다 */
+svg .el{font-family:Gaegu,sans-serif;font-weight:700;font-size:14px;letter-spacing:-.06em;fill:color-mix(in srgb,var(--foreground,#171717) 78%,var(--card,#fff));paint-order:stroke;stroke:var(--card,#fff);stroke-width:4px}
+.st-clean .t,.st-chalk .t{font-family:var(--font-sans,system-ui,sans-serif);font-weight:600;letter-spacing:-.02em}
+.st-clean .el,.st-chalk .el{font-family:var(--font-sans,system-ui,sans-serif);font-weight:400;letter-spacing:-.03em;stroke:none}
+.st-sketch .s,.st-sketch .lt{font-family:Gaegu,sans-serif;font-weight:700}
+svg .box.np{fill:var(--card,#fff)}
+svg .edge .l{fill:none;stroke:#94a3b8;stroke-width:1.6}svg .edge .hd{fill:#94a3b8}
+svg .lab rect{fill:var(--card,#fff);stroke:var(--border,#cbd5e1)}
+.st-chalk .t{fill:#f4f1e8;stroke:var(--chalk)}.st-chalk .s,.st-chalk .lt{fill:#bdb7a6}
+.st-chalk .box.np{fill:var(--chalk)}.st-chalk .lane rect{fill:#26322b;stroke:#3a4a40;opacity:1}
+.st-chalk .edge .l{stroke:#d8d3c4}.st-chalk .edge .hd{fill:#d8d3c4}
+.st-chalk .lab rect{fill:var(--chalk);stroke:#55625a}.st-chalk .el{fill:#d8d3c4}
+/* 강조: 올리면 테두리만 굵게(배치는 그대로), 고르면 더 굵게, 재생 중인 상자는 빛나게. 나머지는 흐리게 */
+g.node{cursor:pointer;transition:opacity .2s}.edge,.el,.lab{transition:opacity .2s}
+svg .ring{stroke-width:0;transition:stroke-width .15s}
+g.node.hover .ring{stroke-width:3}g.node.sel .ring{stroke-width:3.5}
+g.node.now .ring{stroke-width:4;filter:drop-shadow(0 0 6px rgba(37,99,235,.45))}
+/* 상자는 브라우저 포커스 네모를 그리지 않는다(누를 때 흰 네모, 사용자 지적). 키보드로 옮길 때만 종류색 얇은 점선 링 */
+g.node:focus,g.node:focus-visible{outline:none}
+g.node:focus-visible .ring{stroke-width:2;stroke-dasharray:4 3}
+g.node.sel:focus-visible .ring{stroke-width:3.5;stroke-dasharray:none}
+.dim{opacity:.18}
+svg .edge.now .l{stroke:#2563eb;stroke-width:2.6}svg .edge.now .hd{fill:#2563eb}.st-sketch .edge.now path{stroke:#2563eb}
+svg .dot{fill:#2563eb}
+/* 움직임을 줄이라는 설정이면 펼침 · 사라짐 · 흐림 전환을 끈다(흐르는 점은 panel.js 가 끈다) */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+.empty{color:var(--muted-foreground,#737373);font-size:12px}
+details{border-bottom:1px solid var(--border,#e5e5e5)}
+summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none;display:flex}
+summary::before{content:"▶";font-size:11px;margin-right:6px;transition:transform .15s;align-self:center}
+details[open] summary::before{transform:rotate(90deg)}
+summary span:first-child{flex:1}summary .cnt{color:var(--muted-foreground,#737373);font-weight:400}
+.past details{border-bottom:0}.past details summary{padding-left:26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 10px}
+/* 넓으면 썸네일 열을 늘린다. 위 기본 규칙보다 뒤에 있어야 덮인다(0.4.0 까지는 앞에 있어 늘 2열이었다) */
+@media (min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.card{border:1px solid var(--border,#e5e5e5);border-radius:6px;padding:6px;cursor:pointer;background:var(--background,#fff)}
+.card:hover{background:var(--accent,#f5f5f5);color:var(--accent-foreground,#171717)}
+.card.on{outline:2px solid var(--ring,#a3a3a3)}
+.card b{display:block;font-size:14px;margin-bottom:2px}
+.thumb svg{width:100%;height:90px;display:block}
+.thumb svg.st-chalk{background:var(--chalk);border-radius:4px}
+/* 키보드로 들른 곳이 보이게 */
+.card:focus-visible,.prow:focus-visible,.row:focus-visible,.xp a:focus-visible,.also a:focus-visible{outline:2px solid var(--ring,#a3a3a3);outline-offset:2px}
+/* 부품 탭의 설명 칸 */
+.pop{margin:0 12px 8px;padding:10px 12px;border:1px solid var(--border,#e5e5e5);border-left:4px solid var(--kc,#6b7280);border-radius:8px;background:var(--popover,#fff);color:var(--popover-foreground,#171717);font-size:12px;line-height:1.45}
+.pop .is{margin:0 0 8px;font-size:13px;font-weight:600}
+.pop h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.pop .k{font-size:11px;padding:0 6px;border-radius:4px;color:#fff;font-weight:600}
+.pop .xp{display:block}.pop .xp dl,.pop .xp .foot{padding-left:0;margin-left:0}
+.tabs{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--border,#e5e5e5);font-size:11px;color:var(--muted-foreground,#737373)}
+.prow{display:flex;gap:8px;align-items:baseline;padding:5px 12px 5px 26px;cursor:pointer}
+.prow:hover{background:var(--accent,#f5f5f5);color:var(--accent-foreground,#171717)}
+.prow b{font-family:var(--font-mono,monospace);font-size:12px;white-space:nowrap}
+.prow span{color:var(--muted-foreground,#737373);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary i.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;align-self:center}
+</style></head><body>
+<div class="frame" id="frame">
+ <div class="bar"><span id="title"></span><small><span id="counts"></span><span class="use" id="usage" hidden></span><span class="saver" id="saver" hidden></span><span class="rej" id="rej" hidden></span></small></div>
+ <div class="now">
+  <div class="head"><div><span class="pager" id="pager" hidden><button id="prev"></button> <span id="pageNo"></span> <button id="next"></button></span><span class="pill" id="nowPill" hidden></span><span class="meta" id="nowMeta"></span><h3 id="nowTitle"></h3></div>
+   <span class="seg" id="style" role="group"><button data-s="clean"></button><button data-s="sketch"></button><button data-s="chalk"></button></span></div>
+  <div class="stage" id="stage"><div class="pic"><div id="main" tabindex="0"></div><div class="grip" id="grip" role="separator" aria-orientation="horizontal" tabindex="0"></div></div>
+   <div class="list" id="list"><h4 id="listHead"></h4><div id="items"></div></div></div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+  <div class="tools"><div class="lens" id="lens"></div><div class="play"><button id="stepPrev"></button><button class="main" id="go"></button><button id="stepNext"></button></div></div>
+ </div>
+ <div class="tabs"><span id="collect"></span><div class="seg"><button data-t="g" class="on"></button><button data-t="p"></button></div></div>
+ <div id="groups"></div><div id="parts" hidden></div>
+</div>
+<script type="module" src="./panel.js"></script>
+</body></html>

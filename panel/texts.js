@@ -1,0 +1,95 @@
+// 화면 글자는 모두 여기에 (설계 7-3).
+
+const kilo = (n) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(1)}k`)
+export const T = {
+  otherDiagrams: '다른 그림',
+  guessMark: ' ?',
+  title: '개념 보드',
+  now: '지금',
+  hard: '다시 물어본 그림',
+  fallback: '대신 그림',
+  fresh: '새 그림',
+  resize: '그림 높이 (위 · 아래 화살표로 조절)',
+  stage: '지금 그림. 두 번 누르거나 Enter 로 전체 화면, Esc 로 돌아오기',
+  list: '이 그림의 부품 목록',
+  collect: '모아 보기',
+  diagramsTab: '그림',
+  partsTab: '부품',
+  pastSessions: '지난 세션',
+  listHead: '이 그림의 부품 · 번호는 흐름 순서',
+  capHint: '상자나 목록을 누르면 그 줄이 펼쳐지고, 한 번 더 누르면 접혀요. Esc 로 닫아요. ▶ 흐름 재생을 누르면 단계를 따라 내려가요.',
+  capSep: ' — ',
+  lens: '종류로 보기',
+  play: '▶ 흐름 재생',
+  stepPrev: '◀',
+  stepNext: '▶',
+  stepPrevLabel: '이전 단계',
+  stepNextLabel: '다음 단계',
+  styleLabel: '그리기 스타일',
+  styles: { clean: '깔끔', sketch: '손그림', chalk: '칠판' },
+  thisStep: '이 단계',
+  from: '받는 곳',
+  to: '넘기는 곳',
+  none: '없음',
+  edgeNote: (s) => ` (${s})`,
+  guess: '추측 · 확인 안 됨',
+  src: '근거: ',
+  noSrc: '근거 없음',
+  otherDiagramsLink: '다른 그림: ',
+  appearsIn: '나온 그림: ',
+  listSep: ', ',
+  who: '누가 부르나',
+  io: '인풋→아웃풋',
+  ioArrow: '→',
+  me: '네가 할 일',
+  when: '언제',
+  where: '소속',
+  whereSep: '›',
+  siblings: '같은 곳에',
+  does: '하는 일',
+  metaSep: ' · ',
+  prev: '‹',
+  next: '›',
+  prevLabel: '이전 그림',
+  nextLabel: '다음 그림',
+  empty: '아직 그림이 없다',
+  page: (i, n) => `${i}/${n}`,
+  ago: (ms) => {
+    const m = Math.floor(ms / 60000)
+    if (m < 1) return '방금'
+    if (m < 60) return `${m}분 전`
+    const h = Math.floor(m / 60)
+    if (h < 24) return `${h}시간 전`
+    const d = Math.floor(h / 24)
+    return d === 1 ? '어제' : `${d}일 전`
+  },
+  counts: (n, m) => `그림 ${n}개 · 세션 ${m}개`,
+  rejected: (n) => `틀린 파일 ${n}개`,
+  // 토큰 하루 합계(usage.get). ≈ 는 어림이 섞였다는 뜻
+  usage: (u) => `토큰 ≈${kilo(u.total)}`,
+  saver: '절약 모드',
+  usageTip: (u) =>
+    [
+      `오늘(${u.day}) 개념 보드가 더 쓴 토큰 ≈${u.total} = 판별 + 대신 그리기 + 그림 데이터`,
+      `판별 ${u.classify.n}번 ≈${u.classify.in} (어림: 질문과 이름표만, 모델 쪽 지시문 빠짐)`,
+      `건너뛴 판별 ${u.skip.n}번, 판별했다면 ≈${u.skip.in} (그중 절약 모드 ${u.skip.saver}번)`,
+      `대신 그리기 ${u.fallback.n}번 ${u.fallback.in + u.fallback.out + u.fallback.cacheRead + u.fallback.cacheWrite} (실측: 입력 ${u.fallback.in} · 출력 ${u.fallback.out} · 캐시 ${u.fallback.cacheRead + u.fallback.cacheWrite})`,
+      `그림 데이터 ${u.diagram.n}장 ≈${u.diagram.out} (어림: 본 모델의 출력)`,
+      `참고: 그림을 내라고 한 턴 ${u.turn.n}번 전체 ${u.turn.in + u.turn.out + u.turn.cacheRead + u.turn.cacheWrite} (실측, 캐시 읽기 ${u.turn.cacheRead} 포함)`,
+      `참고: 도구 설명 ≈${u.tool.in} 이 요청마다 실림 (오늘 세션 ${u.tool.sessions}개)`,
+      `절약 모드: ${u.saver === null ? '모름(모드가 아직 알리지 않음)' : u.saver ? '켬' : '꺼짐'} · /config 의 「개념 보드 절약 모드」로 켜고 끈다`,
+    ].join('\n'),
+  more: '더 보기',
+  andMore: (n) => ` 외 ${n}개`,
+  // 플러그인·훅·스킬이 헷갈리는 진짜 차이는 "누가 언제 부르나"라서 종류마다 기본 답을 둔다. 모드는 who 가 필수라 없다.
+  WHO: {
+    'MCP 도구': 'Claude 가 필요할 때 스스로 부른다. 네가 직접 치지 않는다',
+    스킬: 'Claude 가 상황을 보고 꺼내 읽는 지침서. /이름 으로 네가 부를 수도 있다',
+    훅: '정해진 순간에 저절로 돈다. 아무도 부르지 않는다',
+    스크립트: '사람이나 훅이 명령으로 돌린다',
+    파일: '부르는 게 아니라 읽고 쓰는 대상',
+    도구: '명령으로 돌리는 프로그램',
+    시험: '사람·훅·CI 가 명령으로 돌린다',
+    에이전트: '일을 받아 스스로 움직이는 Claude',
+  },
+}

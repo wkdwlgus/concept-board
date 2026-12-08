@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "id": "t-s01-1",
+  "session": "spike-risks",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+  "project": "concept-board",
+  "createdAt": "2026-11-24T05:12:30.000Z",
+  "turnId": "t-s01",
+  "reask": false,
+  "via": "agent",
+  "title": "패널 프레임에는 네트워크가 없다",
+  "nodes": [
+    {
+      "id": "a",
+      "label": "패널 HTML",
+      "kind": "파일",
+      "part": {
+        "key": "orca-plugin/panel/index.html",
+        "is": "Orca 오른쪽 칸에 뜨는 플러그인 화면",
+        "where": [
+          "orca-plugin",
+          "panel",
+          "index.html"
+        ],
+        "src": "계획 0 확인"
+      }
+    },
+    {
+      "id": "b",
+      "label": "바깥 주소 읽기?",
+      "kind": "판단",
+      "does": "CDN 의 글꼴·스크립트를 불러 본다"
+    },
+    {
+      "id": "c",
+      "label": "막힘",
+      "kind": "결과",
+      "does": "그래서 rough.js 와 글꼴을 플러그인 안에 넣는다"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "label": "아니오"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "id": "t-p02-1",
+  "session": "impl-orca-plugin",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\impl-orca-plugin",
+  "project": "concept-board",
+  "createdAt": "2026-12-02T07:50:30.000Z",
+  "turnId": "t-p02",
+  "reask": false,
+  "via": "agent",
+  "title": "부품 카드 바꾸기 규칙",
+  "nodes": [
+    {
+      "id": "k",
+      "label": "cards.ts",
+      "kind": "스크립트",
+      "part": {
+        "key": "orca-plugin/src/lib/cards.ts",
+        "is": "같은 key 의 카드를 바꿀지 버릴지 정하는 모듈",
+        "where": [
+          "orca-plugin",
+          "src",
+          "lib",
+          "cards.ts"
+        ],
+        "src": "format-v1 5절"
+      }
+    },
+    {
+      "id": "q",
+      "label": "새 카드가 guess?",
+      "kind": "판단"
+    },
+    {
+      "id": "s",
+      "label": "기존에 src?",
+      "kind": "판단"
+    },
+    {
+      "id": "keep",
+      "label": "버린다",
+      "kind": "결과",
+      "does": "근거 있는 카드를 지킨다"
+    },
+    {
+      "id": "rep",
+      "label": "바꾼다",
+      "kind": "결과",
+      "does": "카드 전체를 새 것으로"
+    }
+  ],
+  "edges": [
+    {
+      "from": "k",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "s",
+      "label": "예"
+    },
+    {
+      "from": "q",
+      "to": "rep",
+      "label": "아니오"
+    },
+    {
+      "from": "s",
+      "to": "keep",
+      "label": "예"
+    }
+  ]
+}

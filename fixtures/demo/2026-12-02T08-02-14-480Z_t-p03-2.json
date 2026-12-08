@@ -1,0 +1,73 @@
+{
+  "v": 1,
+  "id": "t-p03-2",
+  "session": "impl-orca-plugin",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\impl-orca-plugin",
+  "project": "concept-board",
+  "createdAt": "2026-12-02T08:02:14.480Z",
+  "turnId": "t-p03",
+  "reask": false,
+  "via": "agent",
+  "title": "접기는 높이로 정한다",
+  "nodes": [
+    {
+      "id": "a",
+      "label": "drawDiagram",
+      "kind": "단계",
+      "does": "실제로 그린 크기를 돌려준다"
+    },
+    {
+      "id": "b",
+      "label": "330px 넘나?",
+      "kind": "판단"
+    },
+    {
+      "id": "c",
+      "label": "크게 보기",
+      "kind": "결과",
+      "does": "접어 두고 눌러서 펼친다"
+    },
+    {
+      "id": "d",
+      "label": "그대로",
+      "kind": "결과"
+    },
+    {
+      "id": "t",
+      "label": "draw.spec.ts",
+      "kind": "시험",
+      "part": {
+        "key": "orca-plugin/panel/draw.spec.ts",
+        "is": "배치와 그리기를 확인하는 시험",
+        "where": [
+          "orca-plugin",
+          "panel",
+          "draw.spec.ts"
+        ],
+        "src": "계획 2 Task 6"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "t",
+      "to": "a",
+      "label": "확인"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "label": "예"
+    },
+    {
+      "from": "b",
+      "to": "d",
+      "label": "아니오"
+    }
+  ]
+}

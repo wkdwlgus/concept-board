@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "id": "t-p01-f",
+  "session": "impl-orca-plugin",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\impl-orca-plugin",
+  "project": "concept-board",
+  "createdAt": "2026-12-02T07:38:05.900Z",
+  "turnId": "t-p01",
+  "reask": false,
+  "via": "fallback",
+  "title": "대신 그리기 훅이 하는 일",
+  "nodes": [
+    {
+      "id": "h",
+      "label": "대신 그리기 훅",
+      "kind": "모드",
+      "part": {
+        "key": "대신 그리기 훅",
+        "is": "그림이 없던 턴에 답을 읽고 그림을 만드는 훅",
+        "who": "턴이 끝날 때 저절로 돈다",
+        "guess": true
+      }
+    },
+    {
+      "id": "c",
+      "label": "$.model.complete",
+      "kind": "도구",
+      "part": {
+        "is": "작은 모델에게 글 만들기를 맡기는 모드 API",
+        "guess": true
+      }
+    },
+    {
+      "id": "r",
+      "label": "추측 그림",
+      "kind": "결과",
+      "does": "부품이 모두 추측으로 표시된다"
+    }
+  ],
+  "edges": [
+    {
+      "from": "h",
+      "to": "c",
+      "label": "답 전문"
+    },
+    {
+      "from": "c",
+      "to": "r"
+    }
+  ]
+}
