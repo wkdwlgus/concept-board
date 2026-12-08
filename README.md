@@ -1,274 +1,281 @@
 # concept-board
 
-Claude Code가 개념을 설명하면, 그 내용을 그림으로 그려 옆에 띄워 주는 보드입니다.
+A board that draws what Claude Code explains and shows the diagram next to your terminal.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)](#claude-code-모드)
-[![Orca plugin](https://img.shields.io/badge/Orca-plugin-6b7280)](#orca-플러그인)
+[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)](#claude-code-mod)
+[![Orca plugin](https://img.shields.io/badge/Orca-plugin-6b7280)](#orca-plugin)
 ![Windows 11](https://img.shields.io/badge/tested-Windows%2011-0078d4)
 
-![왼쪽 터미널에서 Claude Code에 훅이 위험한 명령을 어떻게 막는지 묻자, 오른쪽 보드에 그 흐름이 손그림으로 뜨는 모습](docs/media/hero.gif)
+English | [한국어](README.ko.md)
 
-<sub>README에 나오는 세션, 질문, 터미널은 꾸민 예시이고, 보드는 실제 웹 보드 화면입니다.</sub>
+![A question about how a hook blocks dangerous commands is typed in the terminal on the left, and the flow appears as a hand-drawn diagram on the board on the right](docs/media/hero.gif)
 
-> **In English:** concept-board draws what Claude Code explains. When you ask a session how something works, the agent also submits a small diagram, and the board shows it next to your terminal. Diagrams from all your sessions stay in one place. The board is a sidebar panel in [Orca](https://github.com/stablyai/orca), or a local web page at `http://127.0.0.1:47615/` that follows the session you're looking at. The UI is Korean only, and it has only been tested on Windows 11.
+<sub>The sessions, questions and terminals in this README are made up. The board is the real web board.</sub>
 
-## 만든 이유
+The board's UI and the instructions it gives the model are Korean-only for now. English is on the [roadmap](#roadmap).
 
-Claude Code에게 개념을 물으면 답은 글로만 옵니다. 흐름이나 구조는 글로 읽어서는 잘 와닿지 않아서, 저는 "다시 쉽게 설명해 줘"를 자주 쳤습니다. 게다가 세션을 여러 개 동시에 쓰다 보니, 다른 세션에 다녀오면 방금 들은 설명도 잊곤 했습니다.
+## Why I built this
 
-그래서 설명마다 그림이 함께 뜨고, 모든 세션의 그림이 한곳에 모이도록 만들었습니다.
+When I ask Claude Code about a concept, the answer comes back as text. Flows and structures rarely click for me when I only read about them, so I kept typing "explain that again, more simply." I also run several sessions at once, and after spending a while in another session I would forget what I had just been told.
 
-에이전트가 그림을 빼먹을 때도 있어서, 그럴 때는 답을 읽고 대신 그리게 했습니다.
+So I built a board where every explanation comes with a diagram, and where the diagrams from all my sessions end up in one place.
 
-## 기능
+The agent sometimes skips the diagram anyway. In that case the mod reads the answer and draws one itself.
 
-### 흐름 재생
+## Features
 
-"▶ 흐름 재생"을 누르면 화살표 순서대로 상자가 하나씩 밝아지고, 그림 아래에 그 단계의 설명이 나옵니다.
+### Flow playback
 
-![흐름 재생: 번호 순서대로 상자가 하나씩 밝아지고 화살표 위로 점이 흐른다](docs/media/flow.gif)
+Press the ▶ button under the diagram and the boxes light up one by one in arrow order, with a caption for each step.
 
-### 상자마다 붙는 설명
+![Flow playback: boxes light up in numbered order while dots travel along the arrows](docs/media/flow.gif)
 
-그림의 상자 하나는 도구, 훅, 스크립트, 파일 같은 구성 요소 하나입니다. 오른쪽 목록에는 상자마다 흐름 순서 번호와 한 줄 설명이 보이고, 줄을 누르면 그 자리에서 펼쳐집니다.
+### A card for every box
 
-- 무엇을 받아서 어디로 넘기는지
-- 누가 부르는지
-- 입력과 출력
-- 어느 경로에 있는지
-- 그렇게 설명한 근거
+Each box is one component of the system you asked about, such as a tool, a hook, a script or a file. The list beside the diagram shows each box with its step number and a one-line description. Click a row to expand it:
 
-펼친 동안 그림에서는 그 상자와 이어진 상자만 밝게 남습니다. 같은 구성 요소가 다른 그림에 다시 나오면 같은 설명을 씁니다.
+- what it receives and where it passes things on
+- who calls it
+- inputs and outputs
+- its path
+- what the description is based on
 
-![목록의 줄을 누르면 펼쳐지고, 그림에서 그 상자와 이어진 상자만 밝아진다](docs/media/list.gif)
+While a row is open, only the boxes connected to it stay lit. If the same component appears in another diagram, it gets the same card.
 
-### 어디서 도는지 보이는 띠, 그리기 모양 세 가지
+![Clicking a row expands it and dims every box not connected to it](docs/media/list.gif)
 
-상자는 그것이 실제로 어디에 있는지에 따라 띠로 묶입니다. Claude Code 세션 안인지, 따로 도는 프로그램인지, 파일 시스템이나 MCP 서버, Orca인지가 띠 이름으로 보입니다. 그리는 모양은 보드 오른쪽 위에서 깔끔, 손그림, 칠판 중에 고르고, 고른 값은 다음에도 그대로입니다.
+### Lanes, and three drawing styles
+
+Boxes are grouped into lanes by where they actually run: inside the Claude Code session, as a separate program, on the file system, in an MCP server, or in Orca. The switch in the top right picks between a clean, a hand-drawn and a chalkboard style, and the board remembers your choice.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/styles-dark.png">
-  <img alt="같은 그림을 깔끔, 손그림, 칠판 모양으로 나란히 그린 모습. 상자는 어디서 도는지에 따라 띠로 묶여 있다" src="docs/media/styles-light.png">
+  <img alt="The same diagram in the clean, hand-drawn and chalkboard styles, with boxes grouped into lanes" src="docs/media/styles-light.png">
 </picture>
 
-### 다시 물어본 그림
+### Questions you asked twice
 
-"이해가 안 돼"나 "다시 쉽게"처럼 되물은 턴의 그림에는 "다시 물어본 그림" 표시가 붙습니다. 아래 "모아 보기"에서도 맨 위에 따로 모이니, 어디서 막혔는지 나중에 한 번에 보기 좋습니다.
+When a turn is a follow-up like "이해가 안 돼" (I don't get it) or "다시 쉽게" (simpler, please), its diagram is marked as re-asked. Re-asked diagrams also sit at the top of the collection below the board, which makes it easy to come back later to the spots where you got stuck. The phrases that count as a follow-up are Korean for now.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/reask-dark.png">
-  <img alt="모아 보기 맨 위의 다시 물어본 그림 묶음과 세션별 썸네일" src="docs/media/reask-light.png">
+  <img alt="The re-asked group at the top of the collection, followed by thumbnails grouped by session" src="docs/media/reask-light.png">
 </picture>
 
-### 대신 그린 그림
+### Fallback diagrams
 
-그림 없이 턴이 끝나면 모드가 답을 읽고 Haiku로 그림을 만듭니다. 이 그림에는 제목 옆에 "대신 그림"이 붙고, 상자마다 점선 테두리와 "?" 표시가 달립니다. 답에서 짐작한 것이라 틀릴 수 있다는 뜻입니다.
+If a turn ends without a diagram, the mod reads the answer and has Haiku draw one. These diagrams carry a label next to the title, and every box gets a dashed border and a "?" badge. They are guesses made from the answer and can be wrong.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/guess-dark.png">
-  <img alt="대신 그린 그림: 제목 옆에 대신 그림 표시가 있고, 상자는 점선 테두리에 ? 배지가 붙어 있다" src="docs/media/guess-light.png">
+  <img alt="A fallback diagram: a label next to the title, and boxes with dashed borders and ? badges" src="docs/media/guess-light.png">
 </picture>
 
-### 지금 보는 세션 따라가기
+### Following the session you're looking at
 
-터미널 창을 여러 개 띄워 두고 오가면 웹 보드도 지금 보는 세션의 최근 그림으로 바뀝니다. 다른 세션에 새 그림이 와도 화면은 그대로 두고 "새 그림" 표시만 붙입니다. 한 세션만 보고 싶을 때는 맨 위 목록에서 "고정: (세션 이름)"을 고릅니다.
+Switch between terminal windows and the web board switches to the latest diagram from the session in front of you. A new diagram in some other session only adds a "new" badge; the main view stays where it is. To stay on one session, pick it from the menu at the top of the page.
 
-![세 터미널 창 사이를 옮겨 다니면 오른쪽 보드의 그림이 그 세션 것으로 바뀐다](docs/media/follow.gif)
+![Moving between three terminal windows changes the diagram on the board to that session's](docs/media/follow.gif)
 
-### 밝은 테마와 어두운 테마
+### Light and dark
 
-웹 보드는 시스템 테마를, Orca 패널은 Orca 테마를 따릅니다.
+The web board follows your system theme. The Orca panel follows Orca's.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/board-dark.png">
-  <img alt="개념 보드 전체 화면" src="docs/media/board-light.png">
+  <img alt="The full board" src="docs/media/board-light.png">
 </picture>
 
-### 토큰 사용량과 절약 모드
+### Token usage and saver mode
 
-보드 맨 위 줄의 `토큰 ≈6.3k`는 개념 보드가 오늘 더 쓴 토큰의 어림값입니다. 마우스를 올리면 "판별", "대신 그리기", "그림 데이터"로 나눠 보여 줍니다. 판별은 질문마다 그림이 필요한지 작은 모델에게 묻는 단계입니다. 판별과 그림 데이터는 글자 수로 어림하고, 대신 그리기는 모델이 돌려준 값을 그대로 씁니다.
+The top bar shows a rough count of the tokens concept-board added today (`토큰 ≈6.3k` in the screenshot). Hover over it for a breakdown:
 
-`/` 명령, `!` 셸 명령, 그리고 물음표나 "왜", "어떻게" 같은 질문 말이 없는 14자 이하의 짧은 지시는 판별하지 않습니다. 절약 모드를 켜면 처음 묻는 질문도 판별하지 않고, 다시 물을 때만 그림을 그리게 합니다.
+- classification: asking a small model whether a question needs a diagram, estimated from character counts
+- fallback drawing: the token counts the model reports
+- diagram data: the diagrams the agent submits, estimated from character counts
+
+Some prompts are never classified: `/` commands, `!` shell commands, and instructions of 14 characters or fewer that have no question mark or question word. Saver mode goes further and skips first-time questions too, so a diagram is only required when you ask again.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/usage-dark.png">
-  <img alt="보드 맨 위 줄: 그림 5개, 세션 3개, 토큰 ≈6.3k, 절약 모드" src="docs/media/usage-light.png">
+  <img alt="The board's top bar: 5 diagrams, 3 sessions, about 6.3k tokens, saver mode on" src="docs/media/usage-light.png">
 </picture>
 
-## 동작 방식
+## How it works
 
-아래 그림은 개념 보드가 자기 구조를 직접 그린 것입니다.
+concept-board drew this diagram of itself (the labels are in Korean).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/arch-dark.png">
-  <img alt="판별 훅이 세션 에이전트에게 그리라고 하고, 에이전트가 submit_diagram으로 inbox 폴더에 그림 파일을 쓴다. 그림이 없으면 대신 그리기 훅이 쓴다. 웹 보드 서버와 Orca 플러그인이 inbox를 읽어 board 폴더에 모은다" src="docs/media/arch-light.png">
+  <img alt="A classification hook tells the session's agent to draw; the agent writes a diagram file to the inbox folder with submit_diagram, or a fallback hook writes one. The web board server and the Orca plugin read the inbox and collect diagrams in the board folder" src="docs/media/arch-light.png">
 </picture>
 
-1. Claude Code 모드가 질문을 받으면 먼저 그림이 필요한 질문인지 `classify`로 묻습니다. 필요하면 이번 턴에만 그림 제출 도구(`submit_diagram`)를 부르라는 지시를 붙이고, 에이전트가 낸 그림은 형식을 검사한 뒤 파일로 씁니다. 그림 없이 턴이 끝나면 답을 읽고 대신 그립니다.
-2. 그림 파일(JSON)은 `%USERPROFILE%\.orca-concept-board\inbox\`에 쌓입니다. 형식은 [`docs/format-v1.md`](docs/format-v1.md)에 있습니다.
-3. Orca 플러그인이나 웹 보드 서버가 2초마다 이 폴더를 읽어 다시 검사하고, `board\`에 모은 뒤 화면에 알립니다. 둘이 함께 돌아도 보드 폴더를 잠그고 쓰기 때문에 그림이 겹치거나 사라지지 않습니다.
+1. When a question comes in, the Claude Code mod asks `classify` whether it needs a diagram. If it does, the mod adds an instruction for that turn only: call the `submit_diagram` tool. Submitted diagrams are validated and written to a file. If the turn ends with no diagram, the mod reads the answer and draws one.
+2. Diagram files (JSON) land in `%USERPROFILE%\.orca-concept-board\inbox\`. The format is specified in [`docs/format-v1.md`](docs/format-v1.md) (Korean).
+3. Every 2 seconds the Orca plugin or the web board server reads that folder, validates the files again, collects them in `board\` and updates the view. Both can run at once. They lock the board folder while writing, so diagrams are not duplicated or lost.
 
-## 설치
+## Installation
 
-필요한 것:
+Requirements:
 
-- [Claude Code](https://claude.com/claude-code) 2.1.333 이상
-- 웹 보드를 쓰려면 [Node.js](https://nodejs.org) 20 이상. `node`가 PATH에 있어야 하고, 확인은 26에서 했습니다.
-- Orca 패널을 쓰려면 [Orca](https://github.com/stablyai/orca) 1.4.248 이상
+- [Claude Code](https://claude.com/claude-code) 2.1.333 or later
+- For the web board: [Node.js](https://nodejs.org) 20 or later, with `node` on your PATH (tested with 26)
+- For the Orca panel: [Orca](https://github.com/stablyai/orca) 1.4.248 or later
 
-보드는 웹 보드와 Orca 패널 중 하나만 있어도 되고, 둘 다 써도 됩니다.
+You need at least one of the two boards. Using both is fine.
 
-### Claude Code 모드
+### Claude Code mod
 
-모든 경우에 필요합니다.
+Required in every setup.
 
 ```sh
 claude plugin marketplace add wkdwlgus/concept-board
 claude plugin install concept-board@concept-board
 ```
 
-설치 끝에 "userConfig option not yet set"이 나오면 절약 모드 설정이 비어 있다는 뜻이고, 그대로 두면 꺼진 상태로 동작합니다. 새로 여는 세션부터 적용됩니다.
+If the install ends with "userConfig option not yet set", that is the saver mode setting. Left unset, saver mode is off. The mod takes effect in sessions you open after installing.
 
-### Orca 플러그인
+### Orca plugin
 
-Orca를 쓸 때만 설치합니다.
+Only needed if you use Orca.
 
 ```sh
 orca plugin install wkdwlgus/concept-board@orca-plugin
 ```
 
-코드를 실행하는 플러그인이라 처음에는 `approval_required`로 멈추고, 요청하는 권한(`storage:own`, `workspace:read`)과 `--approve <fingerprint>`가 붙은 명령을 보여 줍니다. 내용을 확인한 뒤 그 명령을 그대로 다시 실행하고, 오른쪽 사이드바나 상태 표시줄의 "개념 보드"를 누르면 됩니다.
+The plugin runs code, so the first attempt stops with `approval_required`. It lists the permissions requested (`storage:own`, `workspace:read`) and prints the same command with `--approve <fingerprint>` added. Read the list, run that command, then open "개념 보드" (concept board) from the right sidebar or the status bar.
 
-`@orca-plugin`은 `orca-plugin/` 폴더만 담은 브랜치입니다. Orca는 저장소 루트에 있는 플러그인만 설치하기 때문에 따로 나눠 두었습니다.
+`@orca-plugin` is a branch holding only the `orca-plugin/` folder. Orca installs a plugin from the root of a repository, and this repository's root holds more than the plugin.
 
-### 웹 보드
+### Web board
 
-따로 설치하지 않습니다. Orca 밖의 세션에서 첫 그림이 나오면 모드가 서버를 띄우고, 주소를 알림과 상태 줄에 한 번 보여 줍니다. 이 주소를 브라우저에 열어 두면 됩니다.
+Nothing to install. The first time a session outside Orca produces a diagram, the mod starts the server and shows its address once, in a notification and in the status line. Keep it open in a browser:
 
 ```text
 http://127.0.0.1:47615/
 ```
 
-## 사용법
+## Usage
 
-평소처럼 물으면 됩니다. "이 훅은 언제 돌아?"나 "MCP 서버 도구는 어떻게 불려?"처럼 개념이나 흐름을 묻는 질문에는 그림이 함께 나오고, 코드를 고쳐 달라는 요청에는 아무것도 붙지 않습니다.
+Ask the way you normally do. Questions about a concept or a flow, such as "when does this hook run?" or "how do MCP server tools get called?", come back with a diagram. A request to fix some code gets nothing extra.
 
-| 세션 | 그림이 뜨는 곳 |
+| Session | Diagrams appear in |
 |---|---|
-| Orca 작업공간의 터미널, 작업공간 채팅, 봇 채팅 | Orca 패널 |
-| 그 밖의 터미널(Windows Terminal 등), Claude 데스크톱 앱의 Code 탭 | 웹 보드 |
+| Orca workspace terminals, workspace chats, bot chats | Orca panel |
+| Any other terminal (Windows Terminal and so on), the Code tab of the Claude desktop app | Web board |
 
-- `/concept-board`를 치면 웹 보드 서버를 띄우고 주소를 다시 보여 줍니다.
-- 웹 보드 맨 위 목록에서 "고정: (세션 이름)"을 고르면 그 세션만 보여 주고, "지금 보는 세션 따라가기"를 고르면 다시 따라갑니다.
-- 아래쪽 "모아 보기"의 "그림" 탭은 그림을 세션별로, "부품" 탭은 구성 요소를 종류별로 모아 보여 줍니다.
-- 절약 모드는 Claude Code의 `/config`에서 "개념 보드 절약 모드"를 켜면 됩니다. 기본은 꺼져 있습니다.
+- `/concept-board` starts the web board server and shows the address again.
+- In the menu at the top of the web board, picking a session pins it. Picking "지금 보는 세션 따라가기" (follow the session I'm looking at) goes back to following.
+- The collection under the board has two tabs: diagrams by session, and components by type.
+- Saver mode is "개념 보드 절약 모드" in Claude Code's `/config`. It is off by default.
 
-## 설정
+## Configuration
 
-| 항목 | 방법 |
+| Setting | How |
 |---|---|
-| 웹 보드 포트 | 환경 변수 `CONCEPT_BOARD_PORT`(기본 47615). 47615를 다른 프로그램이 쓰고 있으면 알림으로 알려 줍니다 |
-| 웹 보드 끄기 | 열린 탭이 없으면 30분 안에 저절로 꺼집니다. 바로 끄려면 `curl.exe -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:47615/api/quit` |
-| 그리기 모양 | 보드 오른쪽 위에서 깔끔, 손그림, 칠판 중 하나 |
-| 절약 모드 | `/config`의 "개념 보드 절약 모드"(설정 이름 `saver`, 기본 꺼짐) |
-| 화면 글자와 모델에게 주는 지시문 | 대부분 `orca-plugin/panel/texts.js`와 `mod/lib/texts.ts`에 있습니다 |
+| Web board port | `CONCEPT_BOARD_PORT` environment variable (default 47615). If another program already uses 47615, a notification says so |
+| Stopping the web board | With no tab open, it stops by itself within 30 minutes. To stop it now: `curl.exe -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:47615/api/quit` |
+| Drawing style | Top right of the board: clean, hand-drawn or chalkboard |
+| Saver mode | "개념 보드 절약 모드" in `/config` (setting name `saver`, off by default) |
+| UI text and model instructions | Mostly in `orca-plugin/panel/texts.js` and `mod/lib/texts.ts` |
 
-## 자주 묻는 질문
+## FAQ
 
-### 그림은 어디에 저장되나요?
+### Where are diagrams stored?
 
-모두 이 컴퓨터의 `%USERPROFILE%\.orca-concept-board\` 아래에 있습니다.
+On your machine, under `%USERPROFILE%\.orca-concept-board\`:
 
-- `inbox\`: 새로 들어온 그림
-- `board\`: 모아 둔 그림과 구성 요소 설명 카드
-- `focus.json`: 지금 어느 세션을 보고 있는지에 대한 기록
-- `usage\`: 날짜별 토큰 기록([형식](docs/format-v1.md) 7절)
-- `web.log`: 웹 보드 서버 로그
+- `inbox\`: newly submitted diagrams
+- `board\`: collected diagrams and component cards
+- `focus.json`: which session you were last looking at
+- `usage\`: token records by date (format in section 7 of [`docs/format-v1.md`](docs/format-v1.md), Korean)
+- `web.log`: web board server log
 
-플러그인을 지워도 그림은 남습니다.
+Uninstalling the plugin leaves the diagrams in place.
 
-### 밖으로 보내는 것이 있나요?
+### Does anything leave my machine?
 
-그림은 이 컴퓨터 밖으로 보내지 않습니다. 웹 보드는 `127.0.0.1`에서만 열리고, 다른 주소(Host)로 들어온 요청은 거절합니다.
+Diagrams don't. The web board listens on `127.0.0.1` only and rejects requests addressed to any other host name.
 
-모델 호출은 있습니다. 질문마다 Claude Code의 `classify`로 그림이 필요한지 한 번 묻고(2.5초 안에 답이 없으면 그 턴은 그리지 않습니다), 대신 그릴 때는 Haiku를 부릅니다. 짧은 지시와 명령, 절약 모드에서 처음 묻는 질문에는 `classify`를 부르지 않습니다. 이 호출은 Claude Code를 거치므로 쓰는 사람의 Claude 사용량에 들어갑니다.
+There are model calls. For each question the mod asks Claude Code's `classify` once whether a diagram is needed (no answer within 2.5 seconds means no diagram for that turn), and fallback drawing calls Haiku. Short instructions, commands, and first-time questions in saver mode skip `classify`. These calls go through Claude Code and count toward your own Claude usage.
 
-### 어떤 세션에서 그림이 나오나요?
+### Which sessions produce diagrams?
 
-사람이 직접 쓰는 세션(위 사용법 표의 세션)에서만 나옵니다. Orca 워커, `claude -p`, 하위 에이전트, 세션이 띄운 `claude`에서는 나오지 않습니다.
+Only the sessions a person types into, the ones in the usage table. Orca workers, `claude -p`, subagents, and `claude` processes started by a session don't.
 
-### 어떤 환경에서 확인했나요?
+### Where has it been tested?
 
-Windows 11, Claude Code 2.1.339, Orca 1.4.296, Node.js 26에서 확인했습니다. macOS와 Linux는 아직 확인하지 않았고, 경로를 `\`로 잇는 코드가 있어서 그대로는 동작하지 않을 수 있습니다.
+On Windows 11 with Claude Code 2.1.339, Orca 1.4.296 and Node.js 26. macOS and Linux are untested. Some code joins paths with `\`, which may break there.
 
-"지금 보는 세션 따라가기"는 창 포커스 신호를 쓰는데, 이 신호가 앱마다 달랐습니다.
+Following the session you're looking at relies on window focus signals, and those behaved differently in each app:
 
-| 앱 | 처음 포커스 값 | 창을 오갈 때 | 따라가는 방법 |
+| App | Initial focus | When switching windows | How the board follows |
 |---|---|---|---|
-| Windows Terminal | 모름 | 바뀜(모름 → 잃음 → 얻음) | 포커스와 질문 |
-| Orca 터미널 | 얻음 | 바뀜 | Orca 패널이 Orca 포커스를 씀 |
-| Claude 데스크톱 앱의 Code 탭 | 모름 | 바뀌지 않음 | 질문만 |
+| Windows Terminal | unknown | changes (unknown → lost → gained) | focus and prompts |
+| Orca terminal | gained | changes | the Orca panel uses Orca's own focus |
+| Code tab of the Claude desktop app | unknown | does not change | prompts only |
 
-### 영어로 쓸 수 있나요?
+### Can I use it in English?
 
-아직은 한국어만 됩니다. 화면 글자와 지시문은 대부분 위 설정 표의 두 파일에 있지만, 웹 보드 맨 위 줄(`web/static/shim.js`), 다시 묻는 말을 알아보는 규칙(`mod/lib/reask.ts`), 웹 보드 알림(`mod/lib/web.ts`)에도 한국어가 들어 있습니다. 영어로 쓰려면 이 파일들까지 함께 고쳐야 합니다.
+Not yet. Most of the UI text and model instructions are in the two files listed under Configuration, but Korean also appears in the web board's top bar (`web/static/shim.js`), the patterns that recognize follow-up questions (`mod/lib/reask.ts`) and the web board notifications (`mod/lib/web.ts`). An English version needs changes in all of them.
 
-## 잰 값
+## Measurements
 
-이해가 더 잘 되는지 같은 효과는 비교 실험을 하지 않아서 재지 않았습니다. 아래는 직접 잰 값입니다.
+The effect on understanding has not been measured; no comparison experiment was run. The table lists direct measurements only.
 
-| 항목 | 값 | 잰 날짜와 조건 |
+| What | Value | Date and conditions |
 |---|---|---|
-| 그림이 필요한지 묻는 시간 | 평균 1.0~1.1초, 최대 2.6초(제한 2.5초) | 2026-12-01, 개발 전 확인. 질문 30개로 `classify`를 부른 시간 |
-| 그림을 낸 뒤 보드에 저장되기까지 | 0.4~2.0초 | 2026-12-03, Orca 플러그인. 실제 그림 14장(세션 7곳)의 만든 시각부터 보드 파일이 쓰인 시각까지 |
-| 질문에서 보드에 저장되기까지 | 10.3~27.3초(4번) | 2026-12-03, Orca 안의 실제 `claude` 터미널 두 곳. 답을 쓰는 시간이 들어 있습니다(그림은 답을 쓰는 도중에 도구로 냅니다) |
-| 시험 | 모드 415 + 54, 플러그인 390 + Orca 시험, 웹 보드 51 | 2026-12-08, 모두 통과 |
-| 변이 시험(Stryker) | 판단 코드에서 살아남은 변이 0 | 2026-12-08. 결과가 같은 변이는 코드에 이유를 적고 뺐습니다 |
+| Deciding whether a diagram is needed | 1.0–1.1 s on average, 2.6 s max (limit 2.5 s) | 2026-12-01, before development. Time for `classify` calls on 30 questions |
+| From submitting a diagram to saving it on the board | 0.4–2.0 s | 2026-12-03, Orca plugin. Creation time to board write time for 14 real diagrams across 7 sessions |
+| From question to saving on the board | 10.3–27.3 s (4 runs) | 2026-12-03, two real `claude` terminals in Orca. Includes writing the answer (the diagram is submitted by a tool call partway through) |
+| Tests | mod 415 + 54, plugin 390 + Orca tests, web board 51 | 2026-12-08, all passing |
+| Mutation testing (Stryker) | 0 surviving mutants in decision code | 2026-12-08. Equivalent mutants are excluded, with the reason noted in the code |
 
-웹 보드는 같은 2초 주기 코드를 쓰지만, 저장까지 걸리는 시간은 따로 재지 않았습니다.
+The web board runs the same 2-second polling code, but its save time was not measured separately.
 
-## 1인 사용 관찰
+## Single-user observations
 
-<!-- 아직 비워 둔다. 숫자를 넣을 때는 기간, 세션 수, 센 방법을 함께 적고 개수만 적는다(제목, 내용, 세션 이름은 적지 않는다). -->
+<!-- Left empty for now. When filled in, give the period, number of sessions and how things were counted, with counts only (no titles, content or session names). -->
 
-준비 중입니다.
+Not written yet.
 
-## 앞으로 할 일
+## Roadmap
 
-- Codex 지원: 같은 그림 형식을 내는 MCP 서버를 만듭니다. 형식 검사 모듈(`mod/lib/`)은 Claude Code API(`$`)에 기대지 않으므로 그대로 감싸면 됩니다.
-- Claude 데스크톱 앱 안의 옆 창(Pane)에 보드 띄우기. 지금은 브라우저 탭으로 엽니다.
-- macOS와 Linux: 경로 처리를 고치고 확인합니다.
+- Codex support: an MCP server that submits the same diagram format. The validation module (`mod/lib/`) doesn't depend on the Claude Code API (`$`), so it can be wrapped as is.
+- A board inside the Claude desktop app, in a side pane instead of a browser tab
+- macOS and Linux: fix path handling and test
+- English UI: the board and the model instructions are Korean-only today
 
-## 기여
+## Contributing
 
-이슈와 풀 리퀘스트 모두 환영합니다. 고친 뒤에는 아래 시험이 통과하는지 확인해 주세요.
+Issues and pull requests are welcome. Before sending a change, check that the tests pass:
 
-- 모드: `cd mod && npm ci && npm test`, 변이 시험은 `npm run mutate:mod`
-- 플러그인: 먼저 `orca plugin types orca-plugin`으로 Orca 타입(`orca-plugin/.orca/`, git에 넣지 않음)을 만듭니다. 이게 없으면 모든 시험이 tsconfig 오류로 실패합니다. 그다음 `cd orca-plugin-dev && npm ci && npm test`와 `npm run typecheck`를 돌리고, 변이 시험은 `npm run mutate:plugin`입니다(끝나면 `orca-plugin/stryker-setup-*.js`를 지웁니다). Orca 쪽 시험은 저장소 루트에서 `orca plugin test orca-plugin`으로 돌립니다.
-- 웹 보드: 위의 Orca 타입이 필요합니다. `cd web && npm ci && npm test`와 `npm run typecheck`, 변이 시험은 `npm run mutate:web`입니다. `web/`이나 `orca-plugin/`을 고쳤다면 `npm run build`로 `mod/web/`을 다시 만듭니다. 시험이 빌드 결과와 `mod/web/`이 같은지 확인합니다.
-- README 그림과 GIF: `node docs/media/make/record.mjs <작업 폴더>`를 돌린 다음 `python docs/media/make/gif.py <작업 폴더> docs/media`를 돌립니다. 꾸민 예시 데이터는 `docs/media/make/diagrams.json`에 있습니다.
+- Mod: `cd mod && npm ci && npm test`. Mutation tests: `npm run mutate:mod`
+- Plugin: first generate the Orca types with `orca plugin types orca-plugin` (written to `orca-plugin/.orca/`, not committed). Without them every test fails with a tsconfig error. Then `cd orca-plugin-dev && npm ci && npm test` and `npm run typecheck`. Mutation tests: `npm run mutate:plugin`, then delete `orca-plugin/stryker-setup-*.js`. Orca's own test runner: `orca plugin test orca-plugin` from the repository root.
+- Web board: needs the same Orca types. `cd web && npm ci && npm test` and `npm run typecheck`. Mutation tests: `npm run mutate:web`. After changing `web/` or `orca-plugin/`, rebuild `mod/web/` with `npm run build`; a test checks that `mod/web/` matches a fresh build.
+- README images and GIFs: `node docs/media/make/record.mjs <work dir>`, then `python docs/media/make/gif.py <work dir> docs/media`. The made-up example data is in `docs/media/make/diagrams.json`.
 
-판별 규칙 시험의 예문(`mod/lib/reask-cases.json`, `mod/lib/skip-cases.json`)은 실제 문장과 같은 모양으로 꾸민 것입니다. 배치 시험의 그림(`orca-plugin-dev/fixtures/layout-cases/`)은 실제 그림의 글자를 글자 종류와 길이만 남기고 가린 사본입니다.
+The example sentences for the classification rules (`mod/lib/reask-cases.json`, `mod/lib/skip-cases.json`) are invented to match the shape of real prompts. The layout test diagrams (`orca-plugin-dev/fixtures/layout-cases/`) are copies of real diagrams with the text masked, keeping only character type and length.
 
 <details>
-<summary>폴더 구조</summary>
+<summary>Repository layout</summary>
 
-- `mod/`: Claude Code 모드. 판별 훅, 그림 제출 도구, 대신 그리기 훅, 웹 보드 실행, 따라가기 기록이 들어 있습니다. `mod/web/`은 `web/`을 빌드한 결과물이라 직접 고치지 않습니다.
-- `orca-plugin/`: Orca 플러그인. 워커와 HTML 패널, 그리고 패널에 넣은 rough.js, dagre, Gaegu 글꼴 일부가 있습니다.
-- `web/`: 웹 보드 서버 소스. Orca 플러그인의 워커 모듈과 패널을 그대로 쓰고, Orca와 주고받던 요청과 이벤트만 HTTP와 SSE로 바꿉니다(`web/static/shim.js`).
-- `orca-plugin-dev/`: 플러그인 시험 도구. 설치물에 들어가지 않도록 밖에 둡니다.
-- `docs/format-v1.md`, `format/fixtures/cases.json`: 모드와 보드가 함께 지키는 그림 형식과 공용 시험 사례
-- `docs/2026-12-01-concept-board-design.md`: 설계 문서
+- `mod/`: the Claude Code mod. Classification hook, diagram submission tool, fallback drawing hook, web board launcher, session-following records. `mod/web/` is the build output of `web/`; don't edit it by hand.
+- `orca-plugin/`: the Orca plugin. A worker and an HTML panel, with rough.js, dagre and a subset of the Gaegu font bundled.
+- `web/`: web board server source. It reuses the Orca plugin's worker modules and panel, and swaps Orca's request and event channels for HTTP and SSE (`web/static/shim.js`).
+- `orca-plugin-dev/`: plugin test tooling, kept outside the plugin so it isn't installed with it.
+- `docs/format-v1.md`, `format/fixtures/cases.json`: the diagram format both sides follow, and shared test cases (Korean)
+- `docs/2026-12-01-concept-board-design.md`: design document (Korean)
 
-플러그인 브랜치 갱신(관리자용): `git subtree split --prefix orca-plugin -b orca-plugin` 다음 `git push origin orca-plugin`.
+Updating the plugin branch (maintainers): `git subtree split --prefix orca-plugin -b orca-plugin`, then `git push origin orca-plugin`.
 
 </details>
 
-## 라이선스
+## License
 
-MIT([`LICENSE`](LICENSE))입니다. 패널에 넣은 외부 파일의 라이선스는 [`orca-plugin/panel/vendor/LICENSES.md`](orca-plugin/panel/vendor/LICENSES.md)에 있습니다.
+MIT ([`LICENSE`](LICENSE)). Licenses for the third-party files bundled in the panel are listed in [`orca-plugin/panel/vendor/LICENSES.md`](orca-plugin/panel/vendor/LICENSES.md) (Korean).
 
-- [rough.js](https://github.com/rough-stuff/rough) (MIT): 손그림 모양
-- [dagre](https://github.com/dagrejs/dagre) (MIT): 상자 배치
-- [Gaegu](https://fonts.google.com/specimen/Gaegu) (SIL OFL 1.1): 손글씨 글꼴. 쓰는 글자만 남겼습니다.
+- [rough.js](https://github.com/rough-stuff/rough) (MIT): hand-drawn style
+- [dagre](https://github.com/dagrejs/dagre) (MIT): box layout
+- [Gaegu](https://fonts.google.com/specimen/Gaegu) (SIL OFL 1.1): handwriting font, subset to the characters in use
