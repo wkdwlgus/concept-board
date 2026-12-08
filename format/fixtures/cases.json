@@ -1,0 +1,3322 @@
+{
+ "about": "형식 v1 공용 시험 사례 (docs/format-v1.md 6절). scope input: 모드 도구 검사(title·nodes·edges 만 넘김)와 워커 검사 둘 다. scope file: 워커 검사만.",
+ "cases": [
+  {
+   "name": "valid-base",
+   "scope": "input",
+   "why": "",
+   "errors": [],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "valid-fallback",
+   "scope": "file",
+   "why": "",
+   "errors": [],
+   "file": {
+    "v": 1,
+    "id": "t-0001-f",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "fallback",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "guess": true
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "guess": true
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "missing-title",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "title: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-nodes",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes: 1~10개여야 한다 (지금 0개)"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [],
+    "edges": []
+   }
+  },
+  {
+   "name": "eleven-nodes",
+   "scope": "input",
+   "why": "10개를 넘으면 둘로 나눠 내야 한다",
+   "errors": [
+    "nodes: 1~10개여야 한다 (지금 11개)"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "n0",
+      "label": "단계 0",
+      "kind": "단계"
+     },
+     {
+      "id": "n1",
+      "label": "단계 1",
+      "kind": "단계"
+     },
+     {
+      "id": "n2",
+      "label": "단계 2",
+      "kind": "단계"
+     },
+     {
+      "id": "n3",
+      "label": "단계 3",
+      "kind": "단계"
+     },
+     {
+      "id": "n4",
+      "label": "단계 4",
+      "kind": "단계"
+     },
+     {
+      "id": "n5",
+      "label": "단계 5",
+      "kind": "단계"
+     },
+     {
+      "id": "n6",
+      "label": "단계 6",
+      "kind": "단계"
+     },
+     {
+      "id": "n7",
+      "label": "단계 7",
+      "kind": "단계"
+     },
+     {
+      "id": "n8",
+      "label": "단계 8",
+      "kind": "단계"
+     },
+     {
+      "id": "n9",
+      "label": "단계 9",
+      "kind": "단계"
+     },
+     {
+      "id": "n10",
+      "label": "단계 10",
+      "kind": "단계"
+     }
+    ],
+    "edges": []
+   }
+  },
+  {
+   "name": "unknown-kind",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].kind: 정해진 종류가 아니다 (\"MCP\")"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "MCP",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part-missing-is",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].part.is: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part-src-and-guess",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].part: src 와 guess 중 정확히 하나만 있어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」",
+       "guess": true
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part-neither-src-nor-guess",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].part: src 와 guess 중 정확히 하나만 있어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ]
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "mod-part-without-who",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[3].part.who: 없다 (모드 부품은 필수)"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part-kind-without-part",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].part: 없다 (부품 종류는 필수)"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트"
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nonpart-with-part",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[1].part: 부품 종류에만 쓴다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것",
+      "part": {
+       "is": "x",
+       "src": "y"
+      }
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part-with-does",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].does: 부품이 아닌 상자에만 쓴다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      },
+      "does": "x"
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "edge-to-missing-node",
+   "scope": "input",
+   "why": "실제 사례: 설계 2판 6절 예시가 없는 노드 c 를 가리켰다",
+   "errors": [
+    "edges[0].to: 없는 노드다 (\"c\")"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "duplicate-id",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[1].id: 겹친다 (\"b\")"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "b",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "label-too-long",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[2].label: 20자 이하여야 한다 (지금 21자)"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "가가가가가가가가가가가가가가가가가가가가가",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "unknown-node-field",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].color: 모르는 칸이다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      },
+      "color": "red"
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "io-one-item",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[0].part.io: [인풋, 아웃풋] 두 칸이어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "x"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "label-not-string",
+   "scope": "input",
+   "why": "",
+   "errors": [
+    "nodes[2].label: 글이어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": 3,
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "fallback-with-src",
+   "scope": "file",
+   "why": "대신 그린 부품은 전부 추측이어야 한다",
+   "errors": [
+    "nodes[0].part.src: 대신 그린 그림에는 쓸 수 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-f",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "fallback",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "추측인데 근거처럼 적음"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "guess": true
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "missing-turnId",
+   "scope": "file",
+   "why": "",
+   "errors": [
+    "turnId: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "bad-via",
+   "scope": "file",
+   "why": "",
+   "errors": [
+    "via: 정해진 값이 아니다 (\"bot\")"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "bot",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "wrong-version",
+   "scope": "file",
+   "why": "",
+   "errors": [
+    "v: 정해진 값이 아니다 (2)"
+   ],
+   "file": {
+    "v": 2,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "edge-target-unchecked-while-node-problem",
+   "scope": "input",
+   "why": "상자에 문제가 하나라도 있으면 화살표의 없는 노드는 따로 적지 않는다",
+   "errors": [
+    "nodes[1].label: 글이어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": 5,
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "q"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-string-is-missing",
+   "scope": "input",
+   "why": "빈 글은 필수 칸이든 선택 칸이든 없다로 본다",
+   "errors": [
+    "title: 없다",
+    "nodes[1].does: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": ""
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "unknown-top-level-key-last",
+   "scope": "file",
+   "why": "맨 위 칸의 모르는 칸은 화살표 검사 뒤 맨 끝에 적는다 (모드 도구는 세 칸만 받으므로 워커만 시험)",
+   "errors": [
+    "edges[0].to: 없는 노드다 (\"q\")",
+    "color: 모르는 칸이다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "q"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ],
+    "color": "red"
+   }
+  },
+  {
+   "name": "edges-null",
+   "scope": "input",
+   "why": "edges 가 null 이면 배열이어야 한다",
+   "errors": [
+    "edges: 배열이어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": null
+   }
+  },
+  {
+   "name": "io-long-and-empty-items",
+   "scope": "input",
+   "why": "io 칸은 글이면 되고 길이도 빈 글도 따지지 않는다",
+   "errors": [],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+        ""
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "unknown-kind-skips-part-and-does",
+   "scope": "input",
+   "why": "정해진 종류가 아니면 그 상자의 part·does 는 보지 않는다",
+   "errors": [
+    "nodes[1].kind: 정해진 종류가 아니다 (\"zz\")"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "zz",
+      "does": 5,
+      "part": 5
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-edge-ends-are-missing",
+   "scope": "input",
+   "why": "화살표 from·to 가 빈 글이면 없는 노드다가 아니라 없다",
+   "errors": [
+    "edges[0].from: 없다",
+    "edges[1].to: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-mod-field-is-missing",
+   "scope": "file",
+   "why": "모드가 채우는 글 칸(session id workspacePath project turnId)이 빈 글이면 없다",
+   "errors": [
+    "session: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-createdAt-is-missing",
+   "scope": "file",
+   "why": "createdAt 이 빈 글이면 ISO 날짜여야 한다가 아니라 없다",
+   "errors": [
+    "createdAt: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-kind-is-missing",
+   "scope": "input",
+   "why": "kind 가 빈 글이면 정해진 종류가 아니다가 아니라 없다. 그 상자의 part·does 는 보지 않는다",
+   "errors": [
+    "nodes[2].kind: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "",
+      "part": {},
+      "does": ""
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-io-items-accepted",
+   "scope": "input",
+   "why": "io 원소만 빈 글을 받는다",
+   "errors": [],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "",
+        ""
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-via-is-missing",
+   "scope": "file",
+   "why": "정해진 값 글 칸(via)도 빈 글이면 정해진 값이 아니다가 아니라 없다",
+   "errors": [
+    "via: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "length-counts-code-points",
+   "scope": "input",
+   "why": "N자 는 코드 포인트 수다. 이모지 20개 label 은 UTF-16 으로 40단위지만 20자라 통과",
+   "errors": [],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "null-is-present-wrong-type",
+   "scope": "input",
+   "why": "선택 칸의 null 은 없는 것이 아니라 형식이 틀린 것이다. 모드 부품의 who 가 null 이어도 글이어야 한다",
+   "errors": [
+    "nodes[0].part.key: 글이어야 한다",
+    "nodes[0].part.io: 배열이어야 한다",
+    "nodes[0].part.where: 배열이어야 한다",
+    "nodes[1].does: 글이어야 한다",
+    "nodes[2].part: 부품 종류에만 쓴다",
+    "nodes[3].part.who: 글이어야 한다",
+    "nodes[4].part: 객체여야 한다",
+    "edges[1].label: 글이어야 한다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": null,
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": null,
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": null,
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": null
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과",
+      "part": null
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": null,
+       "src": "설계 5-1"
+      }
+     },
+     {
+      "id": "n",
+      "label": "널 부품",
+      "kind": "훅",
+      "part": null
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": null
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part-unknown-field-before-does",
+   "scope": "input",
+   "why": "part 안의 모르는 칸은 JSON 에 적힌 자리와 상관없이 part 검사의 끝(src/guess 다음), does 앞에 나온다. 상자의 모르는 칸은 맨 끝",
+   "errors": [
+    "nodes[0].part.me: 없다",
+    "nodes[0].part.extra: 모르는 칸이다",
+    "nodes[0].does: 부품이 아닌 상자에만 쓴다",
+    "nodes[0].color: 모르는 칸이다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "color": "red",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "extra": "x",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      },
+      "does": "부품에 붙인 설명"
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-sessionKind-is-missing",
+   "scope": "file",
+   "why": "정해진 값 글 칸(sessionKind)도 빈 글이면 정해진 값이 아니다가 아니라 없다",
+   "errors": [
+    "sessionKind: 없다"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty-v-is-not-a-set-value",
+   "scope": "file",
+   "why": "v 는 글 칸이 아니라 숫자 1 이라 빈 글도 정해진 값이 아니다",
+   "errors": [
+    "v: 정해진 값이 아니다 (\"\")"
+   ],
+   "file": {
+    "v": "",
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e",
+      "label": "예"
+     },
+     {
+      "from": "m",
+      "to": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "edges-field-absent-is-none",
+   "scope": "input",
+   "why": "edges 칸이 아예 없으면 화살표 0개로 본다",
+   "errors": [],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "too-many-edges-insides-unchecked",
+   "scope": "input",
+   "why": "화살표 개수가 틀리면 화살표 안은 보지 않는다(상자 개수와 같은 규칙)",
+   "errors": [
+    "edges: 20개 이하여야 한다 (지금 21개)"
+   ],
+   "file": {
+    "v": 1,
+    "id": "t-0001-1",
+    "session": "spike-risks",
+    "sessionKind": "workspace",
+    "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\spike-risks",
+    "project": "concept-board",
+    "createdAt": "2026-12-02T01:23:45.678Z",
+    "turnId": "t-0001",
+    "reask": false,
+    "via": "agent",
+    "title": "검사가 도는 흐름",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "lint.py",
+      "kind": "스크립트",
+      "part": {
+       "key": "lint.py",
+       "is": "고친 파일이 팀 규칙에 맞는지 보는 검사 스크립트",
+       "who": "PostToolUse 훅이 자동으로 돌린다",
+       "io": [
+        "고친 파일 + 규칙 목록",
+        "어긴 규칙 목록"
+       ],
+       "me": "어긴 규칙이 나오면 코드를 고침",
+       "when": "파일을 고칠 때마다",
+       "where": [
+        "~/.claude/hooks",
+        "lint.py"
+       ],
+       "src": "프로젝트 README 「검사」"
+      }
+     },
+     {
+      "id": "d",
+      "label": "규칙을 어겼나?",
+      "kind": "판단",
+      "does": "하나라도 어기면 걸린 것"
+     },
+     {
+      "id": "e",
+      "label": "걸렸다",
+      "kind": "결과"
+     },
+     {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+       "is": "질문이 그림이 필요한지 가리는 모드의 훅",
+       "who": "질문을 보낼 때마다 저절로 돈다",
+       "src": "설계 5-1"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     },
+     {
+      "from": "b"
+     }
+    ]
+   }
+  }
+ ]
+}

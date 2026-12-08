@@ -1,0 +1,65 @@
+{
+  "v": 1,
+  "id": "t-m01-1",
+  "session": "impl-mod",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\impl-mod",
+  "project": "concept-board",
+  "createdAt": "2026-12-02T07:05:12.300Z",
+  "turnId": "t-m01",
+  "reask": false,
+  "via": "agent",
+  "title": "모드 도구가 파일을 쓰는 순서",
+  "nodes": [
+    {
+      "id": "a",
+      "label": "inbox.ts",
+      "kind": "스크립트",
+      "part": {
+        "key": "mod/lib/inbox.ts",
+        "is": "그림 파일을 공용 폴더에 쓰는 모드 모듈",
+        "io": [
+          "검사를 통과한 그림",
+          "inbox 의 JSON 파일"
+        ],
+        "where": [
+          "mod",
+          "lib",
+          "inbox.ts"
+        ],
+        "src": "format-v1 1절"
+      }
+    },
+    {
+      "id": "b",
+      "label": ".tmp 에 다 씀",
+      "kind": "단계",
+      "does": "반쯤 쓴 파일을 워커가 읽지 않게 숨긴 이름에 먼저 쓴다"
+    },
+    {
+      "id": "c",
+      "label": "이름 바꿈",
+      "kind": "단계",
+      "does": "다 쓰면 .json 이름으로 바꾼다"
+    },
+    {
+      "id": "d",
+      "label": "워커가 읽음",
+      "kind": "결과"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    }
+  ]
+}

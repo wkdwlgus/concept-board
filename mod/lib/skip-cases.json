@@ -1,0 +1,169 @@
+{
+  "source": "꾸민 예문. 실제 사용 기록의 짧은 지시 · 짧은 질문과 같은 모양(길이 · 말투)으로 지어냈다. 실제 문장은 공개하지 않는다.",
+  "cases": [
+    {
+      "text": "응",
+      "expected": "skip"
+    },
+    {
+      "text": "좋아",
+      "expected": "skip"
+    },
+    {
+      "text": "계속해",
+      "expected": "skip"
+    },
+    {
+      "text": "진행해 줘",
+      "expected": "skip"
+    },
+    {
+      "text": "커밋해",
+      "expected": "skip"
+    },
+    {
+      "text": "그걸로 가자",
+      "expected": "skip"
+    },
+    {
+      "text": "테스트 돌려",
+      "expected": "skip"
+    },
+    {
+      "text": "푸시는 하지 마",
+      "expected": "skip"
+    },
+    {
+      "text": "다음 단계로",
+      "expected": "skip"
+    },
+    {
+      "text": "이대로 둬",
+      "expected": "skip"
+    },
+    {
+      "text": "빌드해 줘",
+      "expected": "skip"
+    },
+    {
+      "text": "로그 보여 줘",
+      "expected": "skip"
+    },
+    {
+      "text": "되돌려",
+      "expected": "skip"
+    },
+    {
+      "text": "고쳐 줘",
+      "expected": "skip"
+    },
+    {
+      "text": "마저 해",
+      "expected": "skip"
+    },
+    {
+      "text": "멈춰",
+      "expected": "skip"
+    },
+    {
+      "text": "좋네 계속",
+      "expected": "skip"
+    },
+    {
+      "text": "그거 지워",
+      "expected": "skip"
+    },
+    {
+      "text": "ㅇㅋ",
+      "expected": "skip"
+    },
+    {
+      "text": "아까 걸로",
+      "expected": "skip"
+    },
+    {
+      "text": "린트도 돌려",
+      "expected": "skip"
+    },
+    {
+      "text": "정리해 줘",
+      "expected": "skip"
+    },
+    {
+      "text": "ok",
+      "expected": "skip"
+    },
+    {
+      "text": "lgtm",
+      "expected": "skip"
+    },
+    {
+      "text": "응 그렇게 해",
+      "expected": "skip"
+    },
+    {
+      "text": "둘 다 해 줘",
+      "expected": "skip"
+    },
+    {
+      "text": "파일 열어 봐",
+      "expected": "skip"
+    },
+    {
+      "text": "이게 뭐야",
+      "expected": "classify"
+    },
+    {
+      "text": "왜 실패해?",
+      "expected": "classify"
+    },
+    {
+      "text": "훅이 뭔데",
+      "expected": "classify"
+    },
+    {
+      "text": "어떻게 돌아가",
+      "expected": "classify"
+    },
+    {
+      "text": "MCP 가 뭐지",
+      "expected": "classify"
+    },
+    {
+      "text": "둘이 차이가 뭐야",
+      "expected": "classify"
+    },
+    {
+      "text": "어디서 불려?",
+      "expected": "classify"
+    },
+    {
+      "text": "언제 실행돼",
+      "expected": "classify"
+    },
+    {
+      "text": "누가 부르는 거",
+      "expected": "classify"
+    },
+    {
+      "text": "캐시 무슨 뜻",
+      "expected": "classify"
+    },
+    {
+      "text": "설명 좀",
+      "expected": "classify"
+    },
+    {
+      "text": "몇 번 돌아?",
+      "expected": "classify"
+    },
+    {
+      "text": "rebase 가 뭔데",
+      "expected": "classify"
+    },
+    {
+      "text": "왜 두 번 돌지",
+      "expected": "classify"
+    }
+  ]
+}

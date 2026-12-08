@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "id": "t-m02-1",
+  "session": "impl-mod",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\impl-mod",
+  "project": "concept-board",
+  "createdAt": "2026-12-02T07:20:41.050Z",
+  "turnId": "t-m02",
+  "reask": true,
+  "via": "agent",
+  "title": "되묻기를 가리는 법",
+  "nodes": [
+    {
+      "id": "m",
+      "label": "판별 훅",
+      "kind": "모드",
+      "part": {
+        "key": "판별 훅",
+        "is": "질문마다 그림이 필요한지 가리는 모드 훅",
+        "who": "질문을 보낼 때마다 저절로 돈다",
+        "when": "프롬프트를 보내는 순간",
+        "src": "설계 5-1"
+      }
+    },
+    {
+      "id": "w",
+      "label": "낱말에 걸림?",
+      "kind": "판단",
+      "does": "\"헷갈\", \"모르겠\" 같은 낱말이 있는지 본다"
+    },
+    {
+      "id": "x",
+      "label": "reask: true",
+      "kind": "결과",
+      "does": "그림에 다시 물어본 그림 표시가 붙는다"
+    },
+    {
+      "id": "y",
+      "label": "classify 에 물음",
+      "kind": "단계",
+      "does": "작은 모델에게 그림이 필요한 질문인지만 묻는다"
+    },
+    {
+      "id": "z",
+      "label": "inbox 폴더",
+      "kind": "파일",
+      "part": {
+        "key": "inbox",
+        "is": "모드와 플러그인이 그림 파일을 주고받는 공용 폴더",
+        "me": "직접 고칠 일 없음. 모드가 쓰고 워커가 비운다",
+        "where": [
+          "~",
+          ".orca-concept-board",
+          "inbox"
+        ],
+        "src": "format-v1 1절"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "m",
+      "to": "w"
+    },
+    {
+      "from": "w",
+      "to": "x",
+      "label": "예"
+    },
+    {
+      "from": "w",
+      "to": "y",
+      "label": "아니오"
+    },
+    {
+      "from": "x",
+      "to": "z",
+      "label": "그림 파일"
+    }
+  ]
+}

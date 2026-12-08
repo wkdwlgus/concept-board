@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 2,
+  "id": "concept-board",
+  "name": "개념 보드",
+  "version": "0.6.0",
+  "description": "세션들이 낸 개념 그림을 모아 보는 보드",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "concept-board",
+        "title": "개념 보드",
+        "icon": "layers",
+        "entry": "panel/index.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "open",
+        "title": "개념 보드 열기"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "board",
+        "text": "개념 보드",
+        "icon": "layers",
+        "tooltip": "개념 보드 열기 · 안 열리면 오른쪽 사이드바의 개념 보드",
+        "command": "open"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    }
+  ]
+}

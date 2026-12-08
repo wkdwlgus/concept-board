@@ -1,0 +1,679 @@
+{
+  "_": "README 그림 · GIF 에 쓰는 꾸민 예시. 세션 · 경로 · 내용은 모두 지어낸 것이다. ago 는 몇 분 전에 낸 그림인지.",
+  "sessions": {
+    "shop-api": "C:\\work\\shop-api",
+    "blog-web": "C:\\work\\blog-web",
+    "infra-notes": "C:\\work\\infra-notes"
+  },
+  "diagrams": [
+    {
+      "key": "hook",
+      "session": "shop-api",
+      "ago": 0,
+      "reask": false,
+      "via": "agent",
+      "title": "훅이 위험한 명령을 막는 흐름",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "Claude",
+          "kind": "에이전트",
+          "part": {
+            "is": "코드를 고치다 Bash 도구를 부르는 세션 에이전트",
+            "where": [
+              "Claude Code 세션"
+            ],
+            "src": "Claude Code 문서: 훅"
+          }
+        },
+        {
+          "id": "hook",
+          "label": "PreToolUse 훅",
+          "kind": "훅",
+          "part": {
+            "is": "도구가 돌기 전에 끼어드는 훅",
+            "who": "도구를 부를 때마다 Claude Code 가 부른다",
+            "where": [
+              "Claude Code 설정",
+              "settings.json",
+              "hooks"
+            ],
+            "src": "settings.json 의 hooks.PreToolUse",
+            "io": [
+              "도구 이름과 입력",
+              "통과 또는 막기"
+            ]
+          }
+        },
+        {
+          "id": "sh",
+          "label": "guard.sh",
+          "kind": "스크립트",
+          "part": {
+            "is": "명령 글을 읽고 위험하면 막는 스크립트",
+            "io": [
+              "도구 입력 JSON",
+              "끝 코드 0 또는 2"
+            ],
+            "where": [
+              "프로젝트",
+              ".claude/hooks/guard.sh"
+            ],
+            "src": "guard.sh"
+          }
+        },
+        {
+          "id": "q",
+          "label": "위험한 명령?",
+          "kind": "판단"
+        },
+        {
+          "id": "stop",
+          "label": "막고 이유를 돌려줌",
+          "kind": "결과",
+          "does": "끝 코드 2 와 stderr 가 Claude 에게 돌아간다"
+        },
+        {
+          "id": "run",
+          "label": "그대로 실행",
+          "kind": "결과",
+          "does": "훅이 끝 코드 0 이면 명령이 돈다"
+        },
+        {
+          "id": "log",
+          "label": "audit.log",
+          "kind": "파일",
+          "part": {
+            "is": "막은 명령을 적어 두는 기록",
+            "where": [
+              "~/.claude/logs/audit.log"
+            ],
+            "src": "guard.sh 가 쓴다"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "hook",
+          "label": "Bash 부르기 전"
+        },
+        {
+          "from": "hook",
+          "to": "sh",
+          "label": "stdin JSON"
+        },
+        {
+          "from": "sh",
+          "to": "q"
+        },
+        {
+          "from": "q",
+          "to": "stop",
+          "label": "예"
+        },
+        {
+          "from": "q",
+          "to": "run",
+          "label": "아니오"
+        },
+        {
+          "from": "sh",
+          "to": "log",
+          "label": "적는다"
+        }
+      ]
+    },
+    {
+      "key": "mcp",
+      "session": "shop-api",
+      "ago": 18,
+      "reask": false,
+      "via": "agent",
+      "title": "MCP 서버의 도구를 부르는 길",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "Claude",
+          "kind": "에이전트",
+          "part": {
+            "is": "코드를 고치다 Bash 도구를 부르는 세션 에이전트",
+            "where": [
+              "Claude Code 세션"
+            ],
+            "src": "Claude Code 문서: 훅"
+          }
+        },
+        {
+          "id": "cfg",
+          "label": ".mcp.json",
+          "kind": "파일",
+          "part": {
+            "is": "이 프로젝트가 쓰는 MCP 서버 목록",
+            "where": [
+              "프로젝트 루트",
+              ".mcp.json"
+            ],
+            "src": ".mcp.json"
+          }
+        },
+        {
+          "id": "srv",
+          "label": "tracker 서버",
+          "kind": "도구",
+          "part": {
+            "is": "이슈 트래커를 감싼 MCP 서버 프로그램",
+            "where": [
+              "MCP 서버",
+              "tracker"
+            ],
+            "when": "세션이 시작할 때 뜬다",
+            "src": ".mcp.json 의 servers.tracker"
+          }
+        },
+        {
+          "id": "t",
+          "label": "search_issues",
+          "kind": "MCP 도구",
+          "part": {
+            "is": "조건에 맞는 이슈를 찾아 주는 도구",
+            "io": [
+              "검색어",
+              "이슈 목록"
+            ],
+            "where": [
+              "MCP 서버",
+              "tracker"
+            ],
+            "src": "tracker 서버의 tools/list"
+          }
+        },
+        {
+          "id": "r",
+          "label": "이슈 목록",
+          "kind": "결과",
+          "does": "답에 넣을 이슈 제목과 번호"
+        }
+      ],
+      "edges": [
+        {
+          "from": "cfg",
+          "to": "srv",
+          "label": "띄운다"
+        },
+        {
+          "from": "a",
+          "to": "t",
+          "label": "도구 호출"
+        },
+        {
+          "from": "t",
+          "to": "srv",
+          "label": "JSON-RPC"
+        },
+        {
+          "from": "srv",
+          "to": "r"
+        },
+        {
+          "from": "r",
+          "to": "a"
+        }
+      ]
+    },
+    {
+      "key": "deploy",
+      "session": "blog-web",
+      "ago": 7,
+      "reask": false,
+      "via": "agent",
+      "title": "글이 사이트에 올라가기까지",
+      "nodes": [
+        {
+          "id": "md",
+          "label": "posts/*.md",
+          "kind": "파일",
+          "part": {
+            "is": "블로그 글 원고",
+            "where": [
+              "posts"
+            ],
+            "src": "저장소 posts 폴더"
+          }
+        },
+        {
+          "id": "build",
+          "label": "build.mjs",
+          "kind": "스크립트",
+          "part": {
+            "is": "원고를 HTML 로 바꾸는 빌드 스크립트",
+            "io": [
+              "md 파일",
+              "dist 폴더"
+            ],
+            "where": [
+              "scripts",
+              "build.mjs"
+            ],
+            "src": "package.json 의 build"
+          }
+        },
+        {
+          "id": "chk",
+          "label": "링크 검사",
+          "kind": "시험",
+          "part": {
+            "is": "깨진 링크를 찾는 시험",
+            "where": [
+              "tests",
+              "links.test.ts"
+            ],
+            "src": "links.test.ts"
+          }
+        },
+        {
+          "id": "q",
+          "label": "깨진 링크?",
+          "kind": "판단"
+        },
+        {
+          "id": "ci",
+          "label": "CI 작업",
+          "kind": "도구",
+          "part": {
+            "is": "main 에 올라오면 빌드와 시험을 돌리는 작업",
+            "when": "main 에 push 할 때",
+            "where": [
+              ".github",
+              "workflows",
+              "deploy.yml"
+            ],
+            "src": "deploy.yml"
+          }
+        },
+        {
+          "id": "fail",
+          "label": "배포 멈춤",
+          "kind": "결과"
+        },
+        {
+          "id": "ok",
+          "label": "사이트 갱신",
+          "kind": "결과"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ci",
+          "to": "build",
+          "label": "부른다"
+        },
+        {
+          "from": "md",
+          "to": "build"
+        },
+        {
+          "from": "build",
+          "to": "chk",
+          "label": "dist"
+        },
+        {
+          "from": "chk",
+          "to": "q"
+        },
+        {
+          "from": "q",
+          "to": "fail",
+          "label": "예"
+        },
+        {
+          "from": "q",
+          "to": "ok",
+          "label": "아니오"
+        }
+      ]
+    },
+    {
+      "key": "subagent",
+      "session": "blog-web",
+      "ago": 3,
+      "reask": true,
+      "via": "agent",
+      "title": "서브에이전트가 결과를 돌려주는 법",
+      "nodes": [
+        {
+          "id": "main",
+          "label": "메인 에이전트",
+          "kind": "에이전트",
+          "part": {
+            "is": "사람과 대화하는 세션 에이전트",
+            "where": [
+              "Claude Code 세션"
+            ],
+            "src": "Claude Code 문서: 서브에이전트"
+          }
+        },
+        {
+          "id": "task",
+          "label": "Agent 도구",
+          "kind": "도구",
+          "part": {
+            "is": "일을 맡길 서브에이전트를 띄우는 내장 도구",
+            "io": [
+              "할 일 설명",
+              "요약 한 덩이"
+            ],
+            "where": [
+              "Claude Code 세션",
+              "내장 도구"
+            ],
+            "src": "Claude Code 문서: 서브에이전트"
+          }
+        },
+        {
+          "id": "sub",
+          "label": "서브에이전트",
+          "kind": "에이전트",
+          "part": {
+            "is": "따로 된 대화에서 파일을 읽고 찾는 에이전트",
+            "me": "긴 탐색 기록은 메인 대화에 남지 않는다",
+            "where": [
+              "Claude Code 세션",
+              "하위 대화"
+            ],
+            "src": "Claude Code 문서: 서브에이전트"
+          }
+        },
+        {
+          "id": "files",
+          "label": "저장소 파일",
+          "kind": "파일",
+          "part": {
+            "is": "서브에이전트가 읽는 코드와 문서",
+            "where": [
+              "C:\\work\\blog-web"
+            ],
+            "src": "작업 폴더"
+          }
+        },
+        {
+          "id": "sum",
+          "label": "요약 한 덩이",
+          "kind": "결과",
+          "does": "서브에이전트의 마지막 답만 메인 대화로 돌아온다"
+        }
+      ],
+      "edges": [
+        {
+          "from": "main",
+          "to": "task",
+          "label": "맡긴다"
+        },
+        {
+          "from": "task",
+          "to": "sub",
+          "label": "띄운다"
+        },
+        {
+          "from": "sub",
+          "to": "files",
+          "label": "읽는다"
+        },
+        {
+          "from": "sub",
+          "to": "sum"
+        },
+        {
+          "from": "sum",
+          "to": "main",
+          "label": "돌아옴"
+        }
+      ]
+    },
+    {
+      "key": "skill",
+      "session": "infra-notes",
+      "ago": 40,
+      "reask": false,
+      "via": "fallback",
+      "title": "슬래시 명령이 스킬을 찾는 순서",
+      "nodes": [
+        {
+          "id": "cmd",
+          "label": "/deploy 입력",
+          "kind": "단계",
+          "does": "사람이 슬래시 명령을 친다"
+        },
+        {
+          "id": "p",
+          "label": "프로젝트 스킬",
+          "kind": "스킬",
+          "part": {
+            "is": "이 저장소에만 있는 스킬",
+            "where": [
+              ".claude/skills"
+            ],
+            "guess": true
+          }
+        },
+        {
+          "id": "u",
+          "label": "사용자 스킬",
+          "kind": "스킬",
+          "part": {
+            "is": "모든 프로젝트에서 쓰는 내 스킬",
+            "where": [
+              "~/.claude/skills"
+            ],
+            "guess": true
+          }
+        },
+        {
+          "id": "pl",
+          "label": "플러그인 스킬",
+          "kind": "스킬",
+          "part": {
+            "is": "설치한 플러그인이 주는 스킬",
+            "where": [
+              "플러그인",
+              "skills"
+            ],
+            "guess": true
+          }
+        },
+        {
+          "id": "run",
+          "label": "찾은 스킬 실행",
+          "kind": "결과"
+        }
+      ],
+      "edges": [
+        {
+          "from": "cmd",
+          "to": "p",
+          "label": "먼저"
+        },
+        {
+          "from": "p",
+          "to": "u",
+          "label": "없으면"
+        },
+        {
+          "from": "u",
+          "to": "pl",
+          "label": "없으면"
+        },
+        {
+          "from": "p",
+          "to": "run"
+        },
+        {
+          "from": "u",
+          "to": "run"
+        },
+        {
+          "from": "pl",
+          "to": "run"
+        }
+      ]
+    },
+    {
+      "key": "arch",
+      "session": "concept-board",
+      "ago": 60,
+      "reask": false,
+      "via": "agent",
+      "title": "개념 보드가 그림을 옮기는 길",
+      "nodes": [
+        {
+          "id": "judge",
+          "label": "판별 훅",
+          "kind": "모드",
+          "part": {
+            "is": "질문마다 그림이 필요한지 가리는 훅",
+            "who": "질문을 보낼 때마다 Claude Code 가 부른다",
+            "where": [
+              "concept-board 모드",
+              "hooks"
+            ],
+            "src": "mod/hooks/register.ts"
+          }
+        },
+        {
+          "id": "a",
+          "label": "세션 에이전트",
+          "kind": "에이전트",
+          "part": {
+            "is": "질문에 답하며 그림을 내는 에이전트",
+            "where": [
+              "Claude Code 세션"
+            ],
+            "src": "모드가 이번 턴에만 붙이는 한 줄"
+          }
+        },
+        {
+          "id": "tool",
+          "label": "submit_diagram",
+          "kind": "모드",
+          "part": {
+            "is": "그림을 검사해 파일로 쓰는 모드 도구",
+            "who": "세션 에이전트가 부른다",
+            "io": [
+              "제목 · 상자 · 화살표",
+              "inbox 파일"
+            ],
+            "where": [
+              "concept-board 모드",
+              "tool"
+            ],
+            "src": "mod/lib/diagram.ts"
+          }
+        },
+        {
+          "id": "fb",
+          "label": "대신 그리기 훅",
+          "kind": "모드",
+          "part": {
+            "is": "그림을 안 낸 턴에 답을 읽고 대신 그리는 훅",
+            "who": "턴이 끝날 때 저절로 돈다",
+            "where": [
+              "concept-board 모드",
+              "hooks"
+            ],
+            "src": "mod/lib/fallback.ts"
+          }
+        },
+        {
+          "id": "inbox",
+          "label": "inbox 폴더",
+          "kind": "파일",
+          "part": {
+            "is": "내는 쪽과 보는 쪽이 주고받는 공용 폴더",
+            "where": [
+              "~/.orca-concept-board/inbox"
+            ],
+            "src": "docs/format-v1.md"
+          }
+        },
+        {
+          "id": "orca",
+          "label": "Orca 플러그인",
+          "kind": "도구",
+          "part": {
+            "is": "그림을 다시 검사해 보드에 모으는 Orca 워커",
+            "where": [
+              "Orca",
+              "사이드바 패널"
+            ],
+            "src": "orca-plugin/src/worker.ts"
+          }
+        },
+        {
+          "id": "web",
+          "label": "웹 보드 서버",
+          "kind": "스크립트",
+          "part": {
+            "is": "같은 일을 브라우저 탭으로 하는 작은 서버",
+            "where": [
+              "Node.js",
+              "127.0.0.1:47615"
+            ],
+            "src": "web/src/server.ts"
+          }
+        },
+        {
+          "id": "board",
+          "label": "board 폴더",
+          "kind": "파일",
+          "part": {
+            "is": "모은 그림과 부품 카드",
+            "where": [
+              "~/.orca-concept-board/board"
+            ],
+            "src": "orca-plugin/src/lib/store.ts"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "judge",
+          "to": "a",
+          "label": "그려라"
+        },
+        {
+          "from": "a",
+          "to": "tool",
+          "label": "그림"
+        },
+        {
+          "from": "fb",
+          "to": "inbox",
+          "label": "안 냈으면"
+        },
+        {
+          "from": "tool",
+          "to": "inbox",
+          "label": "파일"
+        },
+        {
+          "from": "inbox",
+          "to": "orca"
+        },
+        {
+          "from": "inbox",
+          "to": "web"
+        },
+        {
+          "from": "orca",
+          "to": "board",
+          "label": "잠그고"
+        },
+        {
+          "from": "web",
+          "to": "board",
+          "label": "잠그고"
+        }
+      ]
+    }
+  ]
+}

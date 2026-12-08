@@ -1,0 +1,6 @@
+{
+  "name": "concept-board",
+  "description": "개념 그림 보드: Claude Code 세션의 개념 설명을 Orca 패널에 손그림으로 띄운다",
+  "owner": { "name": "wkdwlgus" },
+  "plugins": [{ "name": "concept-board", "source": "./mod", "description": "개념 그림 보드 모드" }]
+}

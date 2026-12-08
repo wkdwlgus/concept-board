@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# 빌드물은 orca-plugin/ 파일을 바이트 그대로 복사한다(orca-plugin/.gitattributes 와 같이 손대지 않는다)
+mod/web/** -text

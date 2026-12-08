@@ -1,0 +1,9 @@
+{
+  "testRunner": "vitest",
+  "vitest": { "configFile": "../orca-plugin-dev/vitest.config.ts" },
+  "inPlace": true,
+  "tempDirName": "../orca-plugin-dev/.stryker-tmp",
+  "mutate": ["src/lib/check-file.ts", "src/lib/usage.ts", "src/lib/cards.ts", "src/lib/board.ts", "src/lib/focus.ts", "src/lib/status.ts:14:1-17:2", "src/lib/lock.ts", "src/lib/store.ts:79:1-108:2", "panel/layout.js", "panel/flow.js", "panel/state.js", "panel/style-check.ts"],
+  "thresholds": { "break": 100 },
+  "reporters": ["clear-text", "progress"]
+}

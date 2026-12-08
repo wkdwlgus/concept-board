@@ -1,0 +1,8 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "inPlace": true,
+  "mutate": ["lib/**/*.ts", "!lib/**/*.spec.ts", "!lib/texts.ts"],
+  "thresholds": { "high": 100, "low": 100, "break": 100 },
+  "reporters": ["clear-text", "progress"]
+}

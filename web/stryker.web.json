@@ -1,0 +1,9 @@
+{
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.stryker.config.ts" },
+  "inPlace": true,
+  "tempDirName": ".stryker-tmp",
+  "mutate": ["src/follow.ts", "src/ensure.ts", "src/guard.ts"],
+  "thresholds": { "break": 100 },
+  "reporters": ["clear-text", "progress"]
+}

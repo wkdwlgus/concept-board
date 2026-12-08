@@ -1,0 +1,41 @@
+/* 웹 보드에서만: Orca 가 넣어 주던 테마 값 대신 브라우저의 밝기 설정을 따른다 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --orca-background: #0a0a0a;
+    --orca-foreground: #ededed;
+    --orca-card: #141414;
+    --orca-card-foreground: #ededed;
+    --orca-popover: #1a1a1a;
+    --orca-popover-foreground: #ededed;
+    --orca-primary: #ededed;
+    --orca-primary-foreground: #0a0a0a;
+    --orca-muted: #1f1f1f;
+    --orca-muted-foreground: #a3a3a3;
+    --orca-accent: #262626;
+    --orca-accent-foreground: #ededed;
+    --orca-border: #2e2e2e;
+    --orca-destructive: #f87171;
+    --orca-ring: #525252;
+  }
+}
+.webbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1600px;
+  margin: 0 auto 8px;
+  font-size: 12px;
+  color: var(--muted-foreground, #737373);
+}
+.webbar select {
+  font: inherit;
+  color: var(--foreground, #171717);
+  background: var(--card, #fff);
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 6px;
+  padding: 2px 6px;
+  max-width: 100%;
+}

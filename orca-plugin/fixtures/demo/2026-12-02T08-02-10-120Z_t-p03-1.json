@@ -1,0 +1,165 @@
+{
+  "v": 1,
+  "id": "t-p03-1",
+  "session": "impl-orca-plugin",
+  "sessionKind": "workspace",
+  "workspacePath": "C:\\Users\\dev\\orca\\workspaces\\concept-board\\impl-orca-plugin",
+  "project": "concept-board",
+  "createdAt": "2026-12-02T08:02:10.120Z",
+  "turnId": "t-p03",
+  "reask": false,
+  "via": "agent",
+  "title": "그림 한 장이 패널에 뜨기까지",
+  "nodes": [
+    {
+      "id": "a",
+      "label": "submit_diagram",
+      "kind": "모드",
+      "part": {
+        "key": "submit_diagram",
+        "is": "에이전트가 그림을 내는 모드 도구",
+        "who": "답하면서 에이전트가 부른다",
+        "io": [
+          "title · nodes · edges",
+          "inbox 의 JSON 파일"
+        ],
+        "me": "할 일 없음. 그림이 저절로 뜬다",
+        "when": "개념을 설명하는 턴",
+        "where": [
+          "~/.claude",
+          "plugins",
+          "concept-board"
+        ],
+        "src": "설계 5-2"
+      }
+    },
+    {
+      "id": "b",
+      "label": "inbox 폴더",
+      "kind": "파일",
+      "part": {
+        "key": "inbox",
+        "is": "모드와 플러그인이 그림 파일을 주고받는 공용 폴더",
+        "me": "직접 고칠 일 없음. 모드가 쓰고 워커가 비운다",
+        "where": [
+          "~",
+          ".orca-concept-board",
+          "inbox"
+        ],
+        "src": "format-v1 1절"
+      }
+    },
+    {
+      "id": "c",
+      "label": "scan.ts",
+      "kind": "스크립트",
+      "part": {
+        "key": "orca-plugin/src/lib/scan.ts",
+        "is": "inbox 를 읽고 done 으로 옮기는 워커 부분",
+        "where": [
+          "orca-plugin",
+          "src",
+          "lib",
+          "scan.ts"
+        ],
+        "guess": true
+      }
+    },
+    {
+      "id": "d",
+      "label": "형식 맞나?",
+      "kind": "판단",
+      "does": "checkDiagramFile 로 한 번 더 검사한다"
+    },
+    {
+      "id": "e",
+      "label": "rejected 로 옮김",
+      "kind": "결과",
+      "does": "패널 머리줄에 틀린 파일 수가 뜬다"
+    },
+    {
+      "id": "f",
+      "label": "보드에 넣기",
+      "kind": "단계",
+      "does": "id 로 겹친 것은 무시한다"
+    },
+    {
+      "id": "g",
+      "label": "orca.storage",
+      "kind": "도구",
+      "part": {
+        "is": "플러그인마다 따로 주는 저장소",
+        "when": "워커가 보드를 바꿀 때마다",
+        "src": "Orca 플러그인 타입"
+      }
+    },
+    {
+      "id": "h",
+      "label": "board.changed",
+      "kind": "단계",
+      "does": "워커가 패널에 새 화면 자료를 보낸다"
+    },
+    {
+      "id": "i",
+      "label": "panel.js",
+      "kind": "스크립트",
+      "part": {
+        "key": "orca-plugin/panel/panel.js",
+        "is": "화면 자료를 받아 지금 그림과 모아 보기를 그린다",
+        "where": [
+          "orca-plugin",
+          "panel",
+          "panel.js"
+        ],
+        "src": "설계 7-2"
+      }
+    },
+    {
+      "id": "j",
+      "label": "지금 그림",
+      "kind": "결과",
+      "does": "새 그림이 늘 위로 올라온다"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "label": "2초마다"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e",
+      "label": "아니오"
+    },
+    {
+      "from": "d",
+      "to": "f",
+      "label": "예"
+    },
+    {
+      "from": "f",
+      "to": "g"
+    },
+    {
+      "from": "g",
+      "to": "h"
+    },
+    {
+      "from": "h",
+      "to": "i"
+    },
+    {
+      "from": "i",
+      "to": "j"
+    }
+  ]
+}

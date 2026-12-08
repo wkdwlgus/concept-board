@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# 실제 세션에서 모은 문장 등 공개하면 안 되는 자료
+private/
+# README 그림을 만들 때 쓰는 작업 폴더(docs/media/make/record.mjs)
+.media-work/
