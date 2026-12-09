@@ -11,17 +11,17 @@ English | [한국어](README.ko.md)
 
 ![A question about how a hook blocks dangerous commands is typed in the terminal on the left, and the flow appears as a hand-drawn diagram on the board on the right](docs/media/hero.gif)
 
-<sub>The sessions, questions and terminals in this README are made up. The board is the real web board.</sub>
+<sub>The screenshots and recordings show the web board with sample sessions and prompts.</sub>
 
 The board's UI and the instructions it gives the model are Korean-only for now. English is on the [roadmap](#roadmap).
 
 ## Why I built this
 
-When I ask Claude Code about a concept, the answer comes back as text. Flows and structures rarely click for me when I only read about them, so I kept typing "explain that again, more simply." I also run several sessions at once, and after spending a while in another session I would forget what I had just been told.
+When I ask Claude Code about a concept, the answer comes back as text. I find flows and structures hard to follow in text, so I often found myself asking for a simpler explanation. I also run several sessions at once, and after spending a while in another session I would forget what I had just been told.
 
 So I built a board where every explanation comes with a diagram, and where the diagrams from all my sessions end up in one place.
 
-The agent sometimes skips the diagram anyway. In that case the mod reads the answer and draws one itself.
+When the agent skips a diagram, the mod generates one from the answer.
 
 ## Features
 
@@ -33,48 +33,48 @@ Press the ▶ button under the diagram and the boxes light up one by one in arro
 
 ### A card for every box
 
-Each box is one component of the system you asked about, such as a tool, a hook, a script or a file. The list beside the diagram shows each box with its step number and a one-line description. Click a row to expand it:
+Each box represents a step or a component such as a tool, hook, script or file. The list beside the diagram shows each box with its step number and a one-line description. Click a row to expand it:
 
-- what it receives and where it passes things on
+- upstream and downstream components
 - who calls it
 - inputs and outputs
 - its path
 - what the description is based on
 
-While a row is open, only the boxes connected to it stay lit. If the same component appears in another diagram, it gets the same card.
+Expanding a row highlights its box and the connected boxes. Diagrams reuse the same card for the same component.
 
 ![Clicking a row expands it and dims every box not connected to it](docs/media/list.gif)
 
-### Lanes, and three drawing styles
+### Swimlanes and drawing styles
 
-Boxes are grouped into lanes by where they actually run: inside the Claude Code session, as a separate program, on the file system, in an MCP server, or in Orca. The switch in the top right picks between a clean, a hand-drawn and a chalkboard style, and the board remembers your choice.
+Swimlanes group boxes by execution environment or location, such as a Claude Code session, a standalone program, the file system, an MCP server or Orca. The switch in the top right picks between a clean, a hand-drawn and a chalkboard style, and the board remembers your choice.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/styles-dark.png">
   <img alt="The same diagram in the clean, hand-drawn and chalkboard styles, with boxes grouped into lanes" src="docs/media/styles-light.png">
 </picture>
 
-### Questions you asked twice
+### Requests for clarification
 
-When a turn is a follow-up like "이해가 안 돼" (I don't get it) or "다시 쉽게" (simpler, please), its diagram is marked as re-asked. Re-asked diagrams also sit at the top of the collection below the board, which makes it easy to come back later to the spots where you got stuck. The phrases that count as a follow-up are Korean for now.
+When a turn is a follow-up like "이해가 안 돼" (I don't get it) or "다시 쉽게" (simpler, please), the board marks the diagram as a follow-up and groups it at the top of the collection for quick reference. The phrases that count as a follow-up are Korean for now.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/reask-dark.png">
-  <img alt="The re-asked group at the top of the collection, followed by thumbnails grouped by session" src="docs/media/reask-light.png">
+  <img alt="The follow-up group at the top of the collection, followed by thumbnails grouped by session" src="docs/media/reask-light.png">
 </picture>
 
 ### Fallback diagrams
 
-If a turn ends without a diagram, the mod reads the answer and has Haiku draw one. These diagrams carry a label next to the title, and every box gets a dashed border and a "?" badge. They are guesses made from the answer and can be wrong.
+If a turn ends without a diagram, the mod reads the answer and uses Haiku to generate one. These diagrams carry a label next to the title, and every box gets a dashed border and a "?" badge. The badges indicate that Haiku inferred the details from the answer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/guess-dark.png">
   <img alt="A fallback diagram: a label next to the title, and boxes with dashed borders and ? badges" src="docs/media/guess-light.png">
 </picture>
 
-### Following the session you're looking at
+### Follow the active session
 
-Switch between terminal windows and the web board switches to the latest diagram from the session in front of you. A new diagram in some other session only adds a "new" badge; the main view stays where it is. To stay on one session, pick it from the menu at the top of the page.
+When you switch terminal windows, the web board displays the latest diagram from the active session. New diagrams from other sessions add a badge to those sessions. Use the menu at the top of the page to pin a session.
 
 ![Moving between three terminal windows changes the diagram on the board to that session's](docs/media/follow.gif)
 
@@ -92,7 +92,7 @@ The web board follows your system theme. The Orca panel follows Orca's.
 The top bar shows a rough count of the tokens concept-board added today (`토큰 ≈6.3k` in the screenshot). Hover over it for a breakdown:
 
 - classification: asking a small model whether a question needs a diagram, estimated from character counts
-- fallback drawing: the token counts the model reports
+- fallback generation: the token counts the model reports
 - diagram data: the diagrams the agent submits, estimated from character counts
 
 The small model receives up to about 1,000 tokens of question text. For longer prompts, the mod keeps the beginning and more of the end, where a question often follows pasted text. The classification count reflects the text and labels sent to the model.
@@ -106,14 +106,14 @@ Some prompts are never classified: `/` commands, `!` shell commands, and instruc
 
 ## How it works
 
-concept-board drew this diagram of itself (the labels are in Korean).
+This diagram shows the architecture of concept-board.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/arch-dark.png">
   <img alt="A classification hook tells the session's agent to draw; the agent writes a diagram file to the inbox folder with submit_diagram, or a fallback hook writes one. The web board server and the Orca plugin read the inbox and collect diagrams in the board folder" src="docs/media/arch-light.png">
 </picture>
 
-1. When a question comes in, the Claude Code mod asks `classify` whether it needs a diagram. If it does, the mod adds an instruction for that turn only: call the `submit_diagram` tool. Submitted diagrams are validated and written to a file. If the turn ends with no diagram, the mod reads the answer and draws one.
+1. When a question comes in, the Claude Code mod asks `classify` whether it needs a diagram. If it does, the mod adds an instruction for that turn only: call the `submit_diagram` tool. Submitted diagrams are validated and written to a file. If the turn ends without a diagram, the mod generates one from the answer.
 2. Diagram files (JSON) land in `%USERPROFILE%\.orca-concept-board\inbox\`. The format is specified in [`docs/format-v1.md`](docs/format-v1.md) (Korean).
 3. Every 2 seconds the Orca plugin or the web board server reads that folder, validates the files again, collects them in `board\` and updates the view. Both can run at once. They lock the board folder while writing, so diagrams are not duplicated or lost.
 
@@ -198,19 +198,19 @@ Uninstalling the plugin leaves the diagrams in place.
 
 ### Does anything leave my machine?
 
-Diagrams don't. The web board listens on `127.0.0.1` only and rejects requests addressed to any other host name.
+Diagram files stay on your machine. The web board listens on `127.0.0.1` only and rejects requests addressed to any other host name.
 
-There are model calls. For each question the mod asks Claude Code's `classify` once whether a diagram is needed (no answer within 2.5 seconds means no diagram for that turn), and fallback drawing calls Haiku. Short instructions, commands, and first-time questions in saver mode skip `classify`. These calls go through Claude Code and count toward your own Claude usage.
+The mod uses Claude Code's `classify` to determine whether a question needs a diagram, with a 2.5-second timeout. Fallback generation uses Haiku. Short instructions, commands, and first-time questions in saver mode skip `classify`. These calls go through Claude Code and count toward your own Claude usage.
 
 ### Which sessions produce diagrams?
 
-Only the sessions a person types into, the ones in the usage table. Orca workers, `claude -p`, subagents, and `claude` processes started by a session don't.
+The interactive sessions in the Usage table produce diagrams. Orca workers, `claude -p`, subagents and `claude` processes started by a session are excluded.
 
 ### Where has it been tested?
 
 On Windows 11 with Claude Code 2.1.339, Orca 1.4.296 and Node.js 26. macOS and Linux are untested. Some code joins paths with `\`, which may break there.
 
-Following the session you're looking at relies on window focus signals, and those behaved differently in each app:
+Session tracking uses window focus signals, which vary by application.
 
 | App | Initial focus | When switching windows | How the board follows |
 |---|---|---|---|
@@ -222,19 +222,19 @@ Following the session you're looking at relies on window focus signals, and thos
 
 Not yet. Most of the UI text and model instructions are in the two files listed under Configuration, but Korean also appears in the web board's top bar (`web/static/shim.js`), the patterns that recognize follow-up questions (`mod/lib/reask.ts`) and the web board notifications (`mod/lib/web.ts`). An English version needs changes in all of them.
 
-## Measurements
+## Performance and tests
 
-The effect on understanding has not been measured; no comparison experiment was run. The table lists direct measurements only.
+The table summarizes latency measurements and test results. There was no controlled study of the effect on comprehension.
 
-| What | Value | Date and conditions |
+| Metric | Result | Date and conditions |
 |---|---|---|
-| Deciding whether a diagram is needed | 1.0–1.1 s on average, 2.6 s max (limit 2.5 s) | 2026-12-01, before development. Time for `classify` calls on 30 questions |
-| From submitting a diagram to saving it on the board | 0.4–2.0 s | 2026-12-03, Orca plugin. Creation time to board write time for 14 real diagrams across 7 sessions |
-| From question to saving on the board | 10.3–27.3 s (4 runs) | 2026-12-03, two real `claude` terminals in Orca. Includes writing the answer (the diagram is submitted by a tool call partway through) |
+| Classification latency | 1.0–1.1 s on average, 2.6 s max (limit 2.5 s) | 2026-12-01, before development. Time for `classify` calls on 30 questions |
+| Diagram submission to board storage | 0.4–2.0 s | 2026-12-03, Orca plugin. Creation time to board write time for 14 real diagrams across 7 sessions |
+| Question to board storage | 10.3–27.3 s (4 runs) | 2026-12-03, two real `claude` terminals in Orca. Includes writing the answer (the diagram is submitted by a tool call partway through) |
 | Tests | mod 415 + 54, plugin 390 + Orca tests, web board 51 | 2026-12-08, all passing |
-| Mutation testing (Stryker) | 0 surviving mutants in decision code | 2026-12-08. Equivalent mutants are excluded, with the reason noted in the code |
+| Mutation testing (Stryker) | 0 surviving mutants in decision logic | 2026-12-08. Equivalent mutants are excluded, with the reason noted in the code |
 
-The web board runs the same 2-second polling code, but its save time was not measured separately.
+The web board uses the same 2-second polling interval. Its storage latency was not measured separately.
 
 ## Single-user observations
 
@@ -258,12 +258,12 @@ Issues and pull requests are welcome. Before sending a change, check that the te
 - Web board: needs the same Orca types. `cd web && npm ci && npm test` and `npm run typecheck`. Mutation tests: `npm run mutate:web`. After changing `web/` or `orca-plugin/`, rebuild `mod/web/` with `npm run build`; a test checks that `mod/web/` matches a fresh build.
 - README images and GIFs: `node docs/media/make/record.mjs <work dir>`, then `python docs/media/make/gif.py <work dir> docs/media`. The made-up example data is in `docs/media/make/diagrams.json`.
 
-The example sentences for the classification rules (`mod/lib/reask-cases.json`, `mod/lib/skip-cases.json`) are invented to match the shape of real prompts. The layout test diagrams (`orca-plugin-dev/fixtures/layout-cases/`) are copies of real diagrams with the text masked, keeping only character type and length.
+The example sentences for the classification rules (`mod/lib/reask-cases.json`, `mod/lib/skip-cases.json`) are invented to reflect patterns observed in real prompts. The layout test diagrams (`orca-plugin-dev/fixtures/layout-cases/`) are copies of real diagrams with the text masked, keeping only character type and length.
 
 <details>
 <summary>Repository layout</summary>
 
-- `mod/`: the Claude Code mod. Classification hook, diagram submission tool, fallback drawing hook, web board launcher, session-following records. `mod/web/` is the build output of `web/`; don't edit it by hand.
+- `mod/`: the Claude Code mod. Classification hook, diagram submission tool, fallback generation hook, web board launcher, session tracking. `mod/web/` is the build output of `web/`; don't edit it by hand.
 - `orca-plugin/`: the Orca plugin. A worker and an HTML panel, with rough.js, dagre and a subset of the Gaegu font bundled.
 - `web/`: web board server source. It reuses the Orca plugin's worker modules and panel, and swaps Orca's request and event channels for HTTP and SSE (`web/static/shim.js`).
 - `orca-plugin-dev/`: plugin test tooling, kept outside the plugin so it isn't installed with it.
