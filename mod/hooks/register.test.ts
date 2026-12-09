@@ -1,6 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 import { CLASSIFY_LABELS, DENY_RULES, TOOL_DESCRIPTION, TURN_INSTRUCTION } from '../lib/texts.ts'
+import { estTokens } from '../lib/usage.ts'
 
 const TOOL = 'mcp__concept-board__submit_diagram'
 const HOME = 'C:\\Users\\me'
@@ -135,6 +136,35 @@ test('concept question in a workspace session adds the turn instruction', async 
   const out = await ask($, 'MCP 서버가 뭐야?')
   expect(w.classified).toEqual(['MCP 서버가 뭐야?'])
   expect(out.context?.at(-1)).toBe(TURN_INSTRUCTION)
+})
+
+test('classification keeps a question after a long paste and logs the input sent', async ($, on) => {
+  const question = '큐 재시도가 뭐야?'
+  const w = world(on, { classify: text => ({ value: text.endsWith(question) ? DRAW : NONE }) })
+  await start($)
+  const header = '다음 로그를 봐 줘.\n'
+  const text = header + 'INFO queue: retry scheduled\n'.repeat(500) + question
+  const out = await ask($, text)
+  expect(out.text).toBe(text)
+  expect(out.context?.at(-1)).toBe(TURN_INSTRUCTION)
+  expect(w.classified).toHaveLength(1)
+  const [sent] = w.classified
+  expect(sent.startsWith(header)).toBe(true)
+  expect(sent.endsWith(question)).toBe(true)
+  expect(estTokens(sent)).toBeLessThanOrEqual(1000)
+  expect(w.usage()).toMatchObject([
+    { kind: 'tool' },
+    { kind: 'classify', chars: text.length, in: estTokens(sent) + estTokens(Object.keys(CLASSIFY_LABELS).join('\n')) },
+  ])
+})
+
+test('re-ask and command rules see the full text of long prompts', async ($, on) => {
+  const w = world(on)
+  await start($)
+  const log = 'INFO queue: retry scheduled\n'.repeat(500)
+  expect((await ask($, log + '설명이 와닿지 않아\n' + log)).context?.at(-1)).toBe(TURN_INSTRUCTION)
+  expect((await ask($, ' '.repeat(4000) + '/help ' + log)).context).toBeUndefined()
+  expect(w.classified).toEqual([])
 })
 
 test('re-ask skips classify and marks reask', async ($, on) => {

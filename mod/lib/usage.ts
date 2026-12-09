@@ -20,18 +20,22 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /** 이 PC 시간대의 날짜. 보드가 「오늘」을 같은 식으로 고른다. */
 export const localDay = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
+// 1/7 토큰 단위로 세어 자를 위치를 고를 때도 올림 오차가 없게 한다.
+export const UNITS_PER_TOKEN = 7
+export const ASCII_UNITS = 2
+
+export function tokenUnits(text: string): number {
+  let units = 0
+  for (const ch of text) units += ch.codePointAt(0)! < 128 ? ASCII_UNITS : UNITS_PER_TOKEN
+  return units
+}
+
 /**
  * 글자 수로 어림한 토큰 수. ASCII 3.5 글자에 1, 그 밖(한글 등)은 1 글자에 1.
  * 실측과의 비는 대신 그리기 줄(promptChars · in)로 맞춰 볼 수 있다.
  */
 export function estTokens(text: string): number {
-  let ascii = 0
-  let wide = 0
-  for (const ch of text) {
-    if (ch.codePointAt(0)! < 128) ascii += 1
-    else wide += 1
-  }
-  return Math.ceil(ascii / 3.5 + wide)
+  return Math.ceil(tokenUnits(text) / UNITS_PER_TOKEN)
 }
 
 /**

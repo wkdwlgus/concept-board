@@ -95,6 +95,8 @@ The top bar shows a rough count of the tokens concept-board added today (`토큰
 - fallback drawing: the token counts the model reports
 - diagram data: the diagrams the agent submits, estimated from character counts
 
+The small model receives up to about 1,000 tokens of question text. For longer prompts, the mod keeps the beginning and more of the end, where a question often follows pasted text. The classification count reflects the text and labels sent to the model.
+
 Some prompts are never classified: `/` commands, `!` shell commands, and instructions of 14 characters or fewer that have no question mark or question word. Saver mode goes further and skips first-time questions too, so a diagram is only required when you ask again.
 
 <picture>

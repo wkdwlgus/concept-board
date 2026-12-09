@@ -137,8 +137,8 @@ UTF-8 JSON 객체 하나. 아래 칸 말고 다른 칸이 있으면 틀린 것�
 
 | kind | 언제 | 칸 | 값 |
 |---|---|---|---|
-| `classify` | 작은 모델 판별을 불렀을 때 | `chars`, `in`, `label`(답, 시간 초과 · 실패면 null) | 어림: 질문 + 이름표 세 개. 모델 쪽 지시문 · 출력(이름표 하나)은 빠짐 |
-| `skip` | 판별을 건너뛰었을 때 | `reason`(`command` · `shell` · `short` · `saver`), `chars`, `in` | 어림: 판별했다면 들었을 입력 |
+| `classify` | 작은 모델 판별을 불렀을 때 | `chars`, `in`, `label`(답, 시간 초과 · 실패면 null) | `chars`는 원래 질문의 길이. `in`은 실제 보낸 질문(모드 0.2.1부터 긴 질문은 자른 뒤)과 이름표 세 개의 어림. 모델 쪽 지시문 · 출력(이름표 하나)은 빠짐 |
+| `skip` | 판별을 건너뛰었을 때 | `reason`(`command` · `shell` · `short` · `saver`), `chars`, `in` | 어림: 원래 질문과 이름표 세 개 |
 | `fallback` | 대신 그리기 호출이 끝났을 때 | `promptChars`, `in`, `out`, `cacheRead`, `cacheWrite`, `ok` | 실측(`$.model.complete` 의 `usage`) |
 | `diagram` | 본 모델의 그림 제출이 저장됐을 때 | `via: "agent"`, `chars`, `out` | 어림: 제출 JSON. 본 모델의 출력이고 그 턴 맥락에도 남는다 |
 | `turn` | 그림을 내라고 한 턴이 끝났을 때 | `in`, `out`, `cacheRead`, `cacheWrite`, `drew` | 실측(`turn.complete` 의 `usage`, 턴 안 응답들의 합) |

@@ -1,4 +1,5 @@
 import type { EngineInterface, Register } from 'claude-code'
+import { classifyInput } from '../lib/classify-input.ts'
 import { buildDiagramFile, checkDiagramInput, DIAGRAM_INPUT_SCHEMA, type DiagramInput, type DiagramMeta } from '../lib/diagram.ts'
 import { modelSchema, toFallbackInput } from '../lib/fallback.ts'
 import { focusFile, onFocus, onPrompt, writeFollow, type FollowWhy } from '../lib/follow.ts'
@@ -53,13 +54,14 @@ const classifyIn = (text: string) => estTokens(text) + estTokens(LABELS.join('\n
 
 // 시간 초과·실패·모르는 이름표는 모두 "그림 필요 없음". 진 쪽 Promise 는 거절해도 잡혀 있다.
 async function needsDrawing($: EngineInterface, text: string): Promise<boolean> {
+  const input = classifyInput(text)
   const stop = new AbortController()
   const label = await Promise.race([
-    $.model.classify(text, LABELS).catch(() => undefined),
+    $.model.classify(input, LABELS).catch(() => undefined),
     $.clock.sleep(CLASSIFY_MS, { signal: stop.signal }).catch(() => undefined),
   ])
   stop.abort()
-  record($, { kind: 'classify', chars: text.length, in: classifyIn(text), est: true, label: label ?? null })
+  record($, { kind: 'classify', chars: text.length, in: classifyIn(input), est: true, label: label ?? null })
   return label !== undefined && CLASSIFY_LABELS[label] === 'draw'
 }
 
