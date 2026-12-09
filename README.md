@@ -238,9 +238,20 @@ The web board uses the same 2-second polling interval. Its storage latency was n
 
 ## Single-user observations
 
-<!-- Left empty for now. When filled in, give the period, number of sessions and how things were counted, with counts only (no titles, content or session names). -->
+This snapshot covers one person's use from 2026-12-02 through 2026-12-09. The board was tallied on 2026-12-09 at 17:35:05 KST (UTC+09:00).
 
-Not written yet.
+| Measure | Count |
+|---|---:|
+| Saved diagrams | 116 |
+| Days with at least one diagram | 6 |
+| Sessions with at least one diagram | 11 |
+| Diagrams submitted by the agent | 112 (97%) |
+| Fallback diagrams | 4 (3%) |
+| Diagrams marked as requests for clarification | 25 (22%) |
+| Average boxes per diagram | 6.8 |
+| Saved component cards | 156 |
+
+Days and sessions were counted from the creation dates (KST) and distinct session values of saved diagrams. Component cards were counted from the board at the time of the snapshot.
 
 ## Roadmap
 
