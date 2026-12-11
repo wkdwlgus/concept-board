@@ -1,7 +1,7 @@
 // 패널 화면: worker 가 보낸 PanelView 를 5판 시안(2026-12-08 board-v5-smooth) 모양으로 그린다.
 import { along, drawDiagram, KIND_COLORS, PART_KINDS, STYLES } from './draw.js'
 import { flowOrder, lanes, numbers } from './flow.js'
-import { face, fitScale } from './layout.js'
+import { face, fitScale, SUB } from './layout.js'
 import { emphasis, flowing, INITIAL, openOf, reduce } from './state.js'
 import { T } from './texts.js'
 
@@ -40,6 +40,43 @@ let full = false
 let style = 'clean' // 그리기 스타일(패널 저장소에 기억)
 let st = INITIAL // 지금 그림의 고름 · 종류로 보기 · 재생(state.js)
 let cur = null // 지금 그림: { d, order, kindOf, svg, items }
+
+const identityTip = $('identity-tip')
+let identityTimer
+function hideIdentity() {
+  clearTimeout(identityTimer)
+  identityTip.hidden = true
+}
+const identityNode = (target) => target?.closest?.('g.node[data-full-sub]')
+$('main').addEventListener('pointerover', (event) => {
+  if (event.pointerType !== 'mouse') return
+  const node = identityNode(event.target)
+  if (!node || node === identityNode(event.relatedTarget)) return
+  hideIdentity()
+  identityTimer = setTimeout(() => {
+    if (!node.isConnected || !node.matches(':hover')) return
+    const anchor = node.getBoundingClientRect()
+    const margin = 6
+    identityTip.textContent = node.dataset.fullSub
+    identityTip.style.fontSize = Math.max(14, SUB * node.getScreenCTM().a) + 'px'
+    identityTip.hidden = false
+    const { width, height } = identityTip.getBoundingClientRect()
+    const x = (anchor.left + anchor.right - width) / 2
+    const above = anchor.top - margin - height
+    const below = anchor.bottom + margin
+    const preferAbove = above >= margin || (below + height > innerHeight - margin && anchor.top > innerHeight - anchor.bottom)
+    const y = preferAbove ? above : below
+    identityTip.style.left = Math.max(margin, Math.min(x, innerWidth - width - margin)) + 'px'
+    identityTip.style.top = Math.max(margin, Math.min(y, innerHeight - height - margin)) + 'px'
+  }, 300)
+})
+$('main').addEventListener('pointerout', (event) => {
+  const node = identityNode(event.target)
+  if (event.pointerType === 'mouse' && node && node !== identityNode(event.relatedTarget)) hideIdentity()
+})
+$('main').addEventListener('click', hideIdentity, true)
+addEventListener('scroll', hideIdentity, true)
+addEventListener('blur', hideIdentity)
 
 const shownId = () => picked ?? view.now[page]
 const keysOf = (id) => view.nodeKeys[id] ?? []
@@ -282,6 +319,7 @@ let nowDraw = null // 지금 그림을 칸 폭 W 에 맞춰 다시 그린다(폭
 let drawnW = -1
 /** 그림을 칸의 폭과 높이 둘 다에 맞춘다. drawDiagram 이 실제로 쓴 크기(배지 자리 포함)로 잰다. */
 function fit() {
+  hideIdentity()
   const m = $('main')
   const H = full ? innerHeight - 24 : Math.min(areaH ?? defaultH(), maxH())
   $('grip').setAttribute('aria-valuenow', String(H))
@@ -374,6 +412,7 @@ function showMeta() {
 }
 
 function showNow() {
+  hideIdentity()
   const d = view.diagrams[shownId()]
   // 같은 그림을 다시 그릴 때(다른 세션에 새 그림이 와서 보드를 다시 받음)는 펼침 · 재생을 그대로 둔다
   if (cur?.d.id !== d?.id) {

@@ -877,6 +877,18 @@ describe('drawDiagram v5: styles, chips, numbers, pills', () => {
     expect(nodes(svg).map((g: any) => g.children.find((c: any) => c.attrs.class === 'nb').children[1].textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8'])
   })
 
+  it('only clipped identities expose their full text for the hover bubble', () => {
+    const svg = fakeDoc().createElementNS('', 'svg')
+    const d = {
+      nodes: ['단계', '단계', '판단', '단계'].map((kind, i) => ({ id: String(i), label: '가', kind })),
+      edges: [],
+    }
+    const long = '가나다라마바사아자차카타파하'
+    drawDiagram(svg, d as any, { no: [1, 2, 3, 4], sub: (i: number) => [long, '가…', long, ''][i], style: 'clean' })
+    expect(nodes(svg).map((g: any) => g.attrs['data-full-sub'])).toEqual([long, undefined, undefined, undefined])
+    expect(byClass(svg, 's').map((s: any) => s.textContent)).toEqual(['가나다라마바사…', '가…'])
+  })
+
   it('a box without identity puts its name in the middle', () => {
     const svg = fakeDoc().createElementNS('', 'svg')
     const d = { nodes: [{ id: 'a', label: '가', kind: '단계' }], edges: [] }

@@ -87,10 +87,12 @@ export function place(d, look, step) {
     let box
     if (v5) {
       // 마름모는 이름만(한 줄 정체까지 넣으면 마름모가 너무 커진다). 정체는 목록에 늘 있다
-      const sub = !diamond && look.sub?.(i) ? cut(look.sub(i), Math.max(lw - 30, SUB_MIN)) : ''
+      const identity = diamond ? '' : look.sub?.(i) ?? ''
+      const sub = cut(identity, Math.max(lw - 30, SUB_MIN))
+      const fullSub = sub !== identity ? identity : null
       const room = (f.part ? 6 + chipW(f.badge) + 6 : 0) + NUM_ROOM + 6
       const w = Math.max(lw, sub ? sans(sub, SUB) + 20 : 0, room)
-      box = { w, h: diamond ? 46 : sub ? 58 : 40, diamond, part: f.part, sub }
+      box = { w, h: diamond ? 46 : sub ? 58 : 40, diamond, part: f.part, sub, fullSub }
     } else {
       // 이름이 짧은 상자도 종류 배지와 "다른 그림" 배지가 겹치지 않게 최소 폭을 둔다
       const room = f.part ? badgeW(f.badge) + (f.others ? OTHERS_W + 30 : 16) : 16
