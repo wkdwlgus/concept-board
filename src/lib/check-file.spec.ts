@@ -389,7 +389,7 @@ describe('검사 순서', () => {
   test('모드 칸 → title → nodes → edges → 모르는 칸', () => {
     const f = base()
     f.zz = 1
-    f.v = 2
+    f.v = 3
     f.id = 1
     f.session = 1
     f.sessionKind = 'x'
@@ -403,7 +403,7 @@ describe('검사 순서', () => {
     f.nodes[0].id = 1
     f.edges[0].label = 1
     expect(checkDiagramFile(f)).toEqual([
-      'v: 정해진 값이 아니다 (2)',
+      'v: 정해진 값이 아니다 (3)',
       'id: 글이어야 한다',
       'session: 글이어야 한다',
       'sessionKind: 정해진 값이 아니다 ("x")',
@@ -467,4 +467,10 @@ describe('검사 순서', () => {
     f.edges[2].to = 'z'
     expect(checkDiagramFile(f)).toEqual(['edges[1].from: 없는 노드다 ("x")', 'edges[1].to: 없는 노드다 ("y")', 'edges[2].to: 없는 노드다 ("z")'])
   })
+})
+
+test('v1 그림은 계속 읽고 v1에 terms를 더하면 거절한다', () => {
+  const f = caseFile('valid-base')
+  expect(checkDiagramFile(f)).toEqual([])
+  expect(checkDiagramFile({ ...f, terms: [] })).toEqual(['terms: 모르는 칸이다'])
 })

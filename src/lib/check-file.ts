@@ -1,4 +1,4 @@
-// 그림 파일 형식 v1 검사 (docs/format-v1.md 4절). 모드 도구와 같은 문제에 같은 문구를 낸다.
+// 그림 파일 형식 v1·v2 검사 (docs/format-v2.md 4절).
 import { PART_KINDS } from './types'
 
 type Obj = Record<string, unknown>
@@ -88,6 +88,25 @@ function checkEdge(e: string[], i: number, x: unknown, ids: Set<string> | null) 
   unknownKeys(e, p, x, ['from', 'to', 'label'])
 }
 
+function checkTerms(e: string[], raw: unknown) {
+  if (!Array.isArray(raw)) return void e.push('terms: 배열이어야 한다')
+  if (raw.length > 40) return void e.push(`terms: 40개 이하여야 한다 (지금 ${raw.length}개)`)
+  const seen = new Set<string>()
+  raw.forEach((entry, i) => {
+    const p = `terms[${i}]`
+    if (!isObj(entry)) return void e.push(`${p}: 객체여야 한다`)
+    const term = typeof entry.term === 'string' ? entry.term.trim() : entry.term
+    const means = typeof entry.means === 'string' ? entry.means.trim() : entry.means
+    const termOk = text(e, `${p}.term`, term, 60)
+    const meansOk = text(e, `${p}.means`, means, 200)
+    if (termOk && meansOk) {
+      if (seen.has(term as string)) e.push(`${p}.term: 겹친다 (${json(term)})`)
+      seen.add(term as string)
+    }
+    unknownKeys(e, p, entry, ['term', 'means'])
+  })
+}
+
 /** 틀린 곳을 `<경로>: <문제>` 한 줄씩 돌려준다. 통과면 빈 배열. */
 export function checkDiagramFile(raw: unknown): string[] {
   if (!isObj(raw)) return ['입력: 객체여야 한다']
@@ -95,7 +114,7 @@ export function checkDiagramFile(raw: unknown): string[] {
   const e: string[] = []
 
   if (f.v === undefined) e.push('v: 없다')
-  else if (f.v !== 1) e.push(`v: 정해진 값이 아니다 (${json(f.v)})`)
+  else if (f.v !== 1 && f.v !== 2) e.push(`v: 정해진 값이 아니다 (${json(f.v)})`)
   text(e, 'id', f.id)
   text(e, 'session', f.session)
   choice(e, 'sessionKind', f.sessionKind, ['workspace', 'bot'])
@@ -127,6 +146,9 @@ export function checkDiagramFile(raw: unknown): string[] {
     else f.edges.forEach((x, i) => checkEdge(e, i, x, ids))
   }
 
-  unknownKeys(e, '', f, ['v', 'id', 'session', 'sessionKind', 'workspacePath', 'project', 'createdAt', 'turnId', 'reask', 'via', 'title', 'nodes', 'edges'])
+  if (f.v === 2 && f.terms !== undefined) checkTerms(e, f.terms)
+  const known = ['v', 'id', 'session', 'sessionKind', 'workspacePath', 'project', 'createdAt', 'turnId', 'reask', 'via', 'title', 'nodes', 'edges']
+  if (f.v === 2) known.push('terms')
+  unknownKeys(e, '', f, known)
   return e
 }
