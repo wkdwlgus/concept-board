@@ -458,6 +458,7 @@ describe('arrows and labels do not overlap', () => {
 // drawDiagram 이 쓰는 만큼만 흉내 낸 DOM
 function fakeDoc() {
   const doc: any = {
+    createTextNode: (textContent: string) => ({ textContent, children: [], attrs: {} }),
     createElementNS: (_ns: string, tag: string) => {
       const e: any = {
         tag, attrs: {} as Record<string, string>, children: [] as any[], textContent: '', ownerDocument: doc,
@@ -887,6 +888,31 @@ describe('drawDiagram v5: styles, chips, numbers, pills', () => {
     drawDiagram(svg, d as any, { no: [1, 2, 3, 4], sub: (i: number) => [long, '가…', long, ''][i], style: 'clean' })
     expect(nodes(svg).map((g: any) => g.attrs['data-full-sub'])).toEqual([long, undefined, undefined, undefined])
     expect(byClass(svg, 's').map((s: any) => s.textContent)).toEqual(['가나다라마바사…', '가…'])
+  })
+
+  it('marks complete terms in labels and visible identities using the known preference', () => {
+    const svg = fakeDoc().createElementNS('', 'svg')
+    const d = {
+      nodes: [node('a', 'run()과 code.run()'), node('b', '시작'), node('c', 'NotPreToolUse')],
+      edges: [],
+      terms: [
+        { term: 'run()', means: '명령을 실행한다.' },
+        { term: 'code.run()', means: '코드를 실행한다.' },
+        { term: 'PreToolUse', means: '도구 실행 직전에 호출한다.' },
+        { term: 'PreToolUseManager', means: '도구 실행 전 훅 관리' },
+      ],
+    }
+    const look = { big: true, no: [1, 2, 3], sub: (i: number) => [
+      'PreToolUse를 아주 길게 풀어 쓰다가 잘린다.', 'PreToolUseManager라는 이름도 잘린다.', '',
+    ][i], style: 'clean', termKnown: (term: string) => term === 'run()' }
+    const plain = drawDiagram(svg, { ...d, terms: [] } as any, look)
+    const annotated = drawDiagram(svg, d as any, look)
+    expect(annotated).toEqual(plain)
+    expect(all(svg).filter((e) => e.tag === 'tspan').map((e) => [e.textContent, e.attrs.class, e.attrs['data-term-means']])).toEqual([
+      ['run()', '', '명령을 실행한다.'],
+      ['code.run()', 'term-unfamiliar', '코드를 실행한다.'],
+      ['PreToolUse', 'term-unfamiliar', '도구 실행 직전에 호출한다.'],
+    ])
   })
 
   it('a box without identity puts its name in the middle', () => {

@@ -47,6 +47,10 @@ Expanding a row highlights its box and the connected boxes. Diagrams reuse the s
 
 ![Clicking a row expands it and dims every box not connected to it](docs/media/list.gif)
 
+### Term definitions
+
+Diagrams can include a `terms` list with a name and a plain-language definition for each term. Hover over a dotted underline in a box to see the definition. The **용어** (Terms) tab collects the latest definitions across sessions and links to their source diagrams. Select **알아요** (I know this) to hide that term's underline and tooltip. Select it again to restore them.
+
 ### Swimlanes and drawing styles
 
 Swimlanes group boxes by execution environment or location, such as a Claude Code session, a standalone program, the file system, an MCP server or Orca. The switch in the top right picks between a clean, a hand-drawn and a chalkboard style, and the board remembers your choice.
@@ -116,7 +120,7 @@ This diagram shows the architecture of concept-board.
 </picture>
 
 1. When a question comes in, the Claude Code mod asks `classify` whether it needs a diagram. If it does, the mod adds an instruction for that turn only: call the `submit_diagram` tool. Submitted diagrams are validated and written to a file. If the turn ends without a diagram, the mod generates one from the answer.
-2. Diagram files (JSON) land in `%USERPROFILE%\.orca-concept-board\inbox\`. The format is specified in [`docs/format-v1.md`](docs/format-v1.md) (Korean).
+2. Diagram files (JSON) land in `%USERPROFILE%\.orca-concept-board\inbox\`. The format is specified in [`docs/format-v2.md`](docs/format-v2.md) (Korean).
 3. Every 2 seconds the Orca plugin or the web board server reads that folder, validates the files again, collects them in `board\` and updates the view. Both can run at once. They lock the board folder while writing, so diagrams are not duplicated or lost.
 
 ## Installation
@@ -280,7 +284,7 @@ The example sentences for the classification rules (`mod/lib/reask-cases.json`, 
 - `orca-plugin/`: the Orca plugin. A worker and an HTML panel, with rough.js, dagre and a subset of the Gaegu font bundled.
 - `web/`: web board server source. It reuses the Orca plugin's worker modules and panel, and swaps Orca's request and event channels for HTTP and SSE (`web/static/shim.js`).
 - `orca-plugin-dev/`: plugin test tooling, kept outside the plugin so it isn't installed with it.
-- `docs/format-v1.md`, `format/fixtures/cases.json`: the diagram format both sides follow, and shared test cases (Korean)
+- `docs/format-v2.md`, `format/fixtures/cases.json`: the diagram format both sides follow, and shared test cases (Korean)
 - `docs/2026-12-01-concept-board-design.md`: design document (Korean)
 
 Updating the plugin branch (maintainers): `git subtree split --prefix orca-plugin -b orca-plugin`, then `git push origin orca-plugin`.

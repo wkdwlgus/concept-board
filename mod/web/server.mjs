@@ -117,12 +117,30 @@ function checkEdge(e, i, x, ids) {
   if (x.label !== void 0) text(e, `${p}.label`, x.label, 12);
   unknownKeys(e, p, x, ["from", "to", "label"]);
 }
+function checkTerms(e, raw) {
+  if (!Array.isArray(raw)) return void e.push("terms: \uBC30\uC5F4\uC774\uC5B4\uC57C \uD55C\uB2E4");
+  if (raw.length > 40) return void e.push(`terms: 40\uAC1C \uC774\uD558\uC5EC\uC57C \uD55C\uB2E4 (\uC9C0\uAE08 ${raw.length}\uAC1C)`);
+  const seen = /* @__PURE__ */ new Set();
+  raw.forEach((entry, i) => {
+    const p = `terms[${i}]`;
+    if (!isObj(entry)) return void e.push(`${p}: \uAC1D\uCCB4\uC5EC\uC57C \uD55C\uB2E4`);
+    const term = typeof entry.term === "string" ? entry.term.trim() : entry.term;
+    const means = typeof entry.means === "string" ? entry.means.trim() : entry.means;
+    const termOk = text(e, `${p}.term`, term, 60);
+    const meansOk = text(e, `${p}.means`, means, 200);
+    if (termOk && meansOk) {
+      if (seen.has(term)) e.push(`${p}.term: \uACB9\uCE5C\uB2E4 (${json(term)})`);
+      seen.add(term);
+    }
+    unknownKeys(e, p, entry, ["term", "means"]);
+  });
+}
 function checkDiagramFile(raw) {
   if (!isObj(raw)) return ["\uC785\uB825: \uAC1D\uCCB4\uC5EC\uC57C \uD55C\uB2E4"];
   const f = raw;
   const e = [];
   if (f.v === void 0) e.push("v: \uC5C6\uB2E4");
-  else if (f.v !== 1) e.push(`v: \uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2C8\uB2E4 (${json(f.v)})`);
+  else if (f.v !== 1 && f.v !== 2) e.push(`v: \uC815\uD574\uC9C4 \uAC12\uC774 \uC544\uB2C8\uB2E4 (${json(f.v)})`);
   text(e, "id", f.id);
   text(e, "session", f.session);
   choice(e, "sessionKind", f.sessionKind, ["workspace", "bot"]);
@@ -149,7 +167,10 @@ function checkDiagramFile(raw) {
     else if (f.edges.length > 20) e.push(`edges: 20\uAC1C \uC774\uD558\uC5EC\uC57C \uD55C\uB2E4 (\uC9C0\uAE08 ${f.edges.length}\uAC1C)`);
     else f.edges.forEach((x, i) => checkEdge(e, i, x, ids));
   }
-  unknownKeys(e, "", f, ["v", "id", "session", "sessionKind", "workspacePath", "project", "createdAt", "turnId", "reask", "via", "title", "nodes", "edges"]);
+  if (f.v === 2 && f.terms !== void 0) checkTerms(e, f.terms);
+  const known = ["v", "id", "session", "sessionKind", "workspacePath", "project", "createdAt", "turnId", "reask", "via", "title", "nodes", "edges"];
+  if (f.v === 2) known.push("terms");
+  unknownKeys(e, "", f, known);
   return e;
 }
 
@@ -422,6 +443,16 @@ function buildView(board, rejected, nowMs, fv = NO_FOCUS) {
 function buildPage(board, group, offset) {
   const ix = indexOf(board);
   const { p, addCard, addDiagram } = bag(board, ix);
+  if (group === "terms") {
+    const latest = /* @__PURE__ */ new Map();
+    for (const f of ix.desc) for (const entry of f.terms ?? []) {
+      const term = entry.term.trim();
+      if (!latest.has(term)) latest.set(term, { term, means: entry.means.trim(), source: ref(f) });
+    }
+    const list2 = [...latest.values()].sort((a, b) => a.term.localeCompare(b.term, "ko"));
+    const { taken: taken2, next: next2 } = fill(list2, offset, bytes);
+    return { ...p, items: [], keys: [], terms: taken2, next: next2 };
+  }
   if (group.startsWith("p:")) {
     const { taken: taken2, next: next2 } = fill(partKeys(board, group.slice(2)), offset, addCard);
     return { ...p, items: [], keys: taken2, next: next2 };
@@ -995,10 +1026,10 @@ async function main(cmd) {
         focusFile: join7(home, "focus.json"),
         usageDir: join7(home, "usage"),
         panelDir: fileURLToPath(new URL("./panel/", import.meta.url)),
-        version: "1e3e38535a19",
+        version: "135b08e3f546",
         log
       });
-      log(`\uC2DC\uC791 ${s.url} (\uD310 ${"1e3e38535a19"})`);
+      log(`\uC2DC\uC791 ${s.url} (\uD310 ${"135b08e3f546"})`);
       await s.closed;
       log("\uB05D");
       return 0;
@@ -1009,7 +1040,7 @@ async function main(cmd) {
     }
   }
   if (cmd === "ensure") {
-    const r = await ensure(port, "1e3e38535a19", {
+    const r = await ensure(port, "135b08e3f546", {
       hello,
       quit,
       start: () => spawn(process.execPath, [self, "serve"], { detached: true, stdio: "ignore", windowsHide: true }).unref(),

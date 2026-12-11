@@ -41,42 +41,49 @@ let style = 'clean' // 그리기 스타일(패널 저장소에 기억)
 let st = INITIAL // 지금 그림의 고름 · 종류로 보기 · 재생(state.js)
 let cur = null // 지금 그림: { d, order, kindOf, svg, items }
 
-const identityTip = $('identity-tip')
-let identityTimer
-function hideIdentity() {
-  clearTimeout(identityTimer)
-  identityTip.hidden = true
+const KNOWN_KEY = 'knownTerms'
+let knownTerms = new Set()
+let savingTerms = Promise.resolve()
+const nodeTip = $('node-tip')
+let tipTimer
+function hideTip() {
+  clearTimeout(tipTimer)
+  nodeTip.hidden = true
 }
-const identityNode = (target) => target?.closest?.('g.node[data-full-sub]')
+const tipTarget = (target) => target?.closest?.('.term-unfamiliar, g.node[data-full-sub]')
 $('main').addEventListener('pointerover', (event) => {
   if (event.pointerType !== 'mouse') return
-  const node = identityNode(event.target)
-  if (!node || node === identityNode(event.relatedTarget)) return
-  hideIdentity()
-  identityTimer = setTimeout(() => {
-    if (!node.isConnected || !node.matches(':hover')) return
+  const target = tipTarget(event.target)
+  if (!target || target === tipTarget(event.relatedTarget)) return
+  hideTip()
+  tipTimer = setTimeout(() => {
+    if (!target.isConnected || !target.matches(':hover')) return
+    const node = target.closest('g.node')
     const anchor = node.getBoundingClientRect()
+    const center = target.getBoundingClientRect()
     const margin = 6
-    identityTip.textContent = node.dataset.fullSub
-    identityTip.style.fontSize = Math.max(14, SUB * node.getScreenCTM().a) + 'px'
-    identityTip.hidden = false
-    const { width, height } = identityTip.getBoundingClientRect()
-    const x = (anchor.left + anchor.right - width) / 2
+    const isTerm = target.classList.contains('term-unfamiliar')
+    nodeTip.textContent = isTerm ? target.dataset.termMeans : node.dataset.fullSub
+    nodeTip.style.fontSize = Math.max(isTerm ? 15 : 14, SUB * node.getScreenCTM().a) + 'px'
+    nodeTip.hidden = false
+    const { width, height } = nodeTip.getBoundingClientRect()
+    const x = (center.left + center.right - width) / 2
     const above = anchor.top - margin - height
     const below = anchor.bottom + margin
     const preferAbove = above >= margin || (below + height > innerHeight - margin && anchor.top > innerHeight - anchor.bottom)
     const y = preferAbove ? above : below
-    identityTip.style.left = Math.max(margin, Math.min(x, innerWidth - width - margin)) + 'px'
-    identityTip.style.top = Math.max(margin, Math.min(y, innerHeight - height - margin)) + 'px'
+    nodeTip.style.left = Math.max(margin, Math.min(x, innerWidth - width - margin)) + 'px'
+    nodeTip.style.top = Math.max(margin, Math.min(y, innerHeight - height - margin)) + 'px'
   }, 300)
 })
 $('main').addEventListener('pointerout', (event) => {
-  const node = identityNode(event.target)
-  if (event.pointerType === 'mouse' && node && node !== identityNode(event.relatedTarget)) hideIdentity()
+  const target = tipTarget(event.target)
+  if (event.pointerType === 'mouse' && target && target !== tipTarget(event.relatedTarget)) hideTip()
 })
-$('main').addEventListener('click', hideIdentity, true)
-addEventListener('scroll', hideIdentity, true)
-addEventListener('blur', hideIdentity)
+$('main').addEventListener('click', hideTip, true)
+addEventListener('scroll', hideTip, true)
+addEventListener('resize', hideTip)
+addEventListener('blur', hideTip)
 
 const shownId = () => picked ?? view.now[page]
 const keysOf = (id) => view.nodeKeys[id] ?? []
@@ -96,6 +103,7 @@ const look = (d, isBig, onBox) => {
   return {
     ...lk,
     no: numbers(flowOrder(d)),
+    termKnown: (term) => knownTerms.has(term),
     sub: (i) => cardOf(d.id, i)?.is ?? d.nodes[i].does,
     lane: lanes(d, lk.cardKind, (i) => cardOf(d.id, i)?.where ?? d.nodes[i].part?.where),
   }
@@ -319,7 +327,7 @@ let nowDraw = null // 지금 그림을 칸 폭 W 에 맞춰 다시 그린다(폭
 let drawnW = -1
 /** 그림을 칸의 폭과 높이 둘 다에 맞춘다. drawDiagram 이 실제로 쓴 크기(배지 자리 포함)로 잰다. */
 function fit() {
-  hideIdentity()
+  hideTip()
   const m = $('main')
   const H = full ? innerHeight - 24 : Math.min(areaH ?? defaultH(), maxH())
   $('grip').setAttribute('aria-valuenow', String(H))
@@ -412,7 +420,7 @@ function showMeta() {
 }
 
 function showNow() {
-  hideIdentity()
+  hideTip()
   const d = view.diagrams[shownId()]
   // 같은 그림을 다시 그릴 때(다른 세션에 새 그림이 와서 보드를 다시 받음)는 펼침 · 재생을 그대로 둔다
   if (cur?.d.id !== d?.id) {
@@ -607,13 +615,56 @@ function showParts() {
       })), n === 0)
   }))
 }
+function termRows({ terms }) {
+  if (!terms.length) return el('p', { class: 'term-empty' }, T.emptyTerms)
+  return el('div', {}, ...terms.map(({ term, means, source }) => {
+    const mark = el('button', {
+      class: 'term-known', 'data-known-term': term,
+      'aria-pressed': String(knownTerms.has(term)), 'aria-label': T.knownTerm(term),
+    }, T.known)
+    mark.onclick = () => {
+      mark.disabled = true
+      mark.title = ''
+      savingTerms = savingTerms.then(async () => {
+        const next = new Set(knownTerms)
+        if (next.has(term)) next.delete(term)
+        else next.add(term)
+        await orca.storage.set(KNOWN_KEY, [...next])
+        knownTerms = next
+        for (const button of $('terms').querySelectorAll('.term-known')) {
+          if (button.dataset.knownTerm === term) button.setAttribute('aria-pressed', String(next.has(term)))
+        }
+        hideTip()
+        for (const word of $('main').querySelectorAll('[data-term]')) {
+          if (word.dataset.term === term) word.classList.toggle('term-unfamiliar', !next.has(term))
+        }
+      }).catch(() => {
+        mark.title = T.termSaveFailed
+      }).finally(() => {
+        mark.disabled = false
+      })
+    }
+    const link = pressable(el('a', {}, source.title), () => openDiagram(source.id))
+    return el('div', { class: 'term-entry' }, el('b', {}, term), mark, el('p', {}, means),
+      el('div', { class: 'also' }, T.appearsIn, link))
+  }))
+}
+
+let activeTab = 'g'
+function showTerms() {
+  $('terms').replaceChildren(...pages('terms', { next: 0 }, termRows)())
+}
 function tab(t) {
+  const openTerms = t === 't' && activeTab !== t
+  activeTab = t
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t))
   $('groups').hidden = t !== 'g'
   $('parts').hidden = t !== 'p'
+  $('terms').hidden = t !== 't'
+  if (openTerms && view) showTerms()
 }
 document.querySelectorAll('.tabs button').forEach((b) => {
-  b.textContent = b.dataset.t === 'g' ? T.diagramsTab : T.partsTab
+  b.textContent = { g: T.diagramsTab, p: T.partsTab, t: T.termsTab }[b.dataset.t]
   b.onclick = () => tab(b.dataset.t)
 })
 
@@ -641,6 +692,7 @@ function render(v) {
   $('rej').title = v.rejected.map((r) => [r.name, ...r.errors].join('\n')).join('\n\n')
   showGroups()
   showParts()
+  if (activeTab === 't') showTerms()
   showNow()
 }
 
@@ -668,6 +720,9 @@ $('next').setAttribute('aria-label', T.nextLabel)
 setInterval(() => view && showMeta(), 60000)
 // 한글 글꼴 조각을 미리 불러 둔다(첫 그림이 시스템 글꼴로 번쩍이지 않게). 저장된 스타일도 먼저 읽는다
 const fontsReady = document.fonts.load('700 16px Gaegu', '가나다라 MR').catch(() => {})
+const termsReady = orca.storage.get(KNOWN_KEY).then((terms) => {
+  if (Array.isArray(terms)) knownTerms = new Set(terms.filter((term) => typeof term === 'string'))
+}, () => {})
 const styleReady = orca.storage.get(STYLE_KEY).then((s) => setStyle(STYLES.includes(s) ? s : style, false), () => setStyle(style, false))
 // board.changed 는 신호만 온다(알림은 256 KiB 한도라 그림을 싣지 않는다): 올 때마다 board.get 으로 다시 받는다.
 // 요청이 겹치면 마지막 것만 그린다. 실패하면 2초 뒤 다시 묻고, 성공하면 멈춘다.
@@ -677,7 +732,7 @@ const ask = () => {
   clearTimeout(retry)
   const n = ++asked
   orca.plugin.request('board.get').then(
-    (v) => Promise.all([fontsReady, styleReady]).then(() => n === asked && render(v)),
+    (v) => Promise.all([fontsReady, styleReady, termsReady]).then(() => n === asked && render(v)),
     () => {
       if (n === asked) retry = setTimeout(ask, 2000)
     },

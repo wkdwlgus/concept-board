@@ -33,6 +33,30 @@ export function drawDiagram(svg, d, look) {
     if (txt != null) e.textContent = txt
     return e
   }
+  const terms = new Map((look.big ? d.terms ?? [] : []).map(({ term, means }) => [term.trim(), means.trim()]))
+  const words = [...terms.keys()].sort((a, b) => b.length - a.length)
+  const pattern = words.length
+    ? new RegExp(`(?<![A-Za-z0-9_])(?:${words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z0-9_])`, 'g')
+    : null
+  const nodeText = (attrs, visible, original = visible) => {
+    if (!pattern) return mk('text', attrs, visible)
+    const line = mk('text', attrs)
+    const limit = original === visible ? visible.length : visible.length - 1 // 끝에 붙인 줄임표
+    let end = 0
+    for (const match of original.matchAll(pattern)) {
+      const word = match[0]
+      if (match.index + word.length > limit) break
+      if (end < match.index) line.append(doc.createTextNode(visible.slice(end, match.index)))
+      line.append(mk('tspan', {
+        'data-term': word,
+        'data-term-means': terms.get(word),
+        class: look.termKnown?.(word) ? '' : 'term-unfamiliar',
+      }, word))
+      end = match.index + word.length
+    }
+    if (end < visible.length) line.append(doc.createTextNode(visible.slice(end)))
+    return line
+  }
   const style = look.style ?? 'sketch'
   const rc = style === 'sketch' ? rough.svg(svg) : null
   const chalk = style === 'chalk'
@@ -124,8 +148,8 @@ export function drawDiagram(svg, d, look) {
       const nb = mk('g', { class: 'nb' })
       nb.append(mk('circle', { cx: nx, cy: top, r: NUM_R, fill: c }), mk('text', { x: nx, y: top + SMALL * 0.35, 'text-anchor': 'middle', fill: ink }, String(look.no[i])))
       g.append(nb)
-      g.append(mk('text', { class: 't', x: p.x, y: p.sub ? top + 28 : p.y + 6, 'text-anchor': 'middle' }, n.label))
-      if (p.sub) g.append(mk('text', { class: 's', x: p.x, y: top + 47, 'text-anchor': 'middle' }, p.sub))
+      g.append(nodeText({ class: 't', x: p.x, y: p.sub ? top + 28 : p.y + 6, 'text-anchor': 'middle' }, n.label))
+      if (p.sub) g.append(nodeText({ class: 's', x: p.x, y: top + 47, 'text-anchor': 'middle' }, p.sub, p.fullSub ?? p.sub))
     } else {
       if (look.big && f.part) {
         const bw = badgeW(f.badge)
@@ -142,7 +166,7 @@ export function drawDiagram(svg, d, look) {
           )
         }
       }
-      g.append(mk('text', { class: 't', x: p.x, y: p.y + 6, 'text-anchor': 'middle' }, n.label))
+      g.append(nodeText({ class: 't', x: p.x, y: p.y + 6, 'text-anchor': 'middle' }, n.label))
     }
     if (look.onBox) {
       // 키보드로도: Tab 으로 들르면 올려 보기, Enter · Space 는 누르기

@@ -45,6 +45,10 @@ Claude Code에게 개념을 물으면 답은 글로만 옵니다. 흐름이나 �
 
 ![목록에서 항목을 펼치면 해당 상자와 연결된 상자가 강조됩니다](docs/media/list.gif)
 
+### 용어 풀이
+
+그림을 제출할 때 `terms`에 기술 용어와 쉬운 뜻을 붙일 수 있습니다. 상자 속 점선 밑줄에 마우스를 올리면 뜻이 뜹니다. **용어** 탭은 모든 세션에서 나온 용어의 최신 뜻과 출처 그림을 모아 보여 줍니다. **알아요**를 누르면 해당 용어의 밑줄과 말풍선이 사라지고 다시 누르면 돌아옵니다.
+
 ### 실행 환경별 레인과 표시 스타일
 
 다이어그램의 상자는 실행 환경이나 소속에 따라 레인으로 묶입니다. 각 레인에는 Claude Code 세션, 별도 프로그램, 파일 시스템, MCP 서버, Orca 등의 이름이 표시됩니다. 보드 오른쪽 위에서 깔끔, 손그림, 칠판 스타일 중 하나를 선택할 수 있습니다. 선택한 스타일은 저장됩니다.
@@ -114,7 +118,7 @@ Claude Code에게 개념을 물으면 답은 글로만 옵니다. 흐름이나 �
 </picture>
 
 1. Claude Code 모드가 질문을 받으면 `classify`로 그림이 필요한지 판별합니다. 그림이 필요하다고 판별되면 해당 턴에만 그림 제출 도구(`submit_diagram`)를 호출하도록 지시합니다. 제출된 그림은 형식을 검증한 뒤 파일로 저장합니다. 제출 없이 턴이 끝나면 답변을 바탕으로 그림을 생성합니다.
-2. 그림 파일(JSON)은 `%USERPROFILE%\.orca-concept-board\inbox\`에 저장됩니다. 파일 형식은 [`docs/format-v1.md`](docs/format-v1.md)에 있습니다.
+2. 그림 파일(JSON)은 `%USERPROFILE%\.orca-concept-board\inbox\`에 저장됩니다. 파일 형식은 [`docs/format-v2.md`](docs/format-v2.md)에 있습니다.
 3. Orca 플러그인이나 웹 보드 서버가 2초마다 이 폴더에 새 파일이 있는지 확인합니다. 파일을 다시 검증해 `board\`에 저장한 뒤 화면을 갱신합니다. 저장할 때 보드 폴더에 잠금을 사용해 두 보드를 함께 실행해도 중복 저장과 데이터 손실을 방지합니다.
 
 ## 설치
@@ -278,7 +282,7 @@ Windows 11, Claude Code 2.1.339, Orca 1.4.296, Node.js 26에서 확인했습니�
 - `orca-plugin/`: Orca 플러그인. 워커와 HTML 패널, 패널에 번들된 rough.js, dagre, Gaegu 글꼴 서브셋으로 구성됩니다.
 - `web/`: 웹 보드 서버 소스. Orca 플러그인의 워커 모듈과 패널을 그대로 쓰고, Orca와 주고받던 요청과 이벤트만 HTTP와 SSE로 바꿉니다(`web/static/shim.js`).
 - `orca-plugin-dev/`: 플러그인 배포본에서 제외되는 개발 및 테스트 도구입니다.
-- `docs/format-v1.md`, `format/fixtures/cases.json`: 모드와 보드가 공유하는 그림 파일 명세와 테스트 케이스
+- `docs/format-v2.md`, `format/fixtures/cases.json`: 모드와 보드가 공유하는 그림 파일 명세와 테스트 케이스
 - `docs/2026-12-01-concept-board-design.md`: 설계 문서
 
 플러그인 브랜치 갱신(관리자용): `git subtree split --prefix orca-plugin -b orca-plugin` 다음 `git push origin orca-plugin`.

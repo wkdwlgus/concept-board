@@ -38,7 +38,7 @@ body{margin:0;padding:12px;background:var(--background,#fff);color:var(--foregro
 /* 그림 칸: 폭과 높이에 맞춰 비율을 지키며 커지고 작아진다. 글자가 하한보다 작아질 만큼이면 줄이지 않고 칸 안에서 스크롤한다(panel.js fit) */
 #main{overflow:auto;border-radius:8px}
 #main svg{display:block;margin:0 auto}
-#identity-tip{position:fixed;z-index:11;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 12px));padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--popover);color:var(--popover-foreground);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+#node-tip{position:fixed;z-index:11;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 12px));padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--popover);color:var(--popover-foreground);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
 #main svg.st-chalk{background:var(--chalk);border-radius:8px}
 #main:focus-visible{outline:2px solid var(--ring,#a3a3a3);outline-offset:2px}
 #main.full{position:fixed;inset:0;z-index:10;margin:0;padding:12px;background:var(--card,#fff);height:auto!important}
@@ -96,6 +96,8 @@ svg .el{font-family:Gaegu,sans-serif;font-weight:700;font-size:14px;letter-spaci
 .st-clean .t,.st-chalk .t{font-family:var(--font-sans,system-ui,sans-serif);font-weight:600;letter-spacing:-.02em}
 .st-clean .el,.st-chalk .el{font-family:var(--font-sans,system-ui,sans-serif);font-weight:400;letter-spacing:-.03em;stroke:none}
 .st-sketch .s,.st-sketch .lt{font-family:Gaegu,sans-serif;font-weight:700}
+svg .term-unfamiliar{text-decoration:underline dotted var(--foreground);pointer-events:bounding-box;cursor:help}
+.st-chalk .term-unfamiliar{text-decoration-color:#f4f1e8}
 svg .box.np{fill:var(--card,#fff)}
 svg .edge .l{fill:none;stroke:#94a3b8;stroke-width:1.6}svg .edge .hd{fill:#94a3b8}
 svg .lab rect{fill:var(--card,#fff);stroke:var(--border,#cbd5e1)}
@@ -142,6 +144,17 @@ summary span:first-child{flex:1}summary .cnt{color:var(--muted-foreground,#73737
 .pop .k{font-size:11px;padding:0 6px;border-radius:4px;color:#fff;font-weight:600}
 .pop .xp{display:block}.pop .xp dl,.pop .xp .foot{padding-left:0;margin-left:0}
 .tabs{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--border,#e5e5e5);font-size:11px;color:var(--muted-foreground,#737373)}
+.tabs .seg button,#terms .more{font-size:14px}
+#terms{padding:0 12px 12px;font-size:15px;line-height:1.5}
+.term-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--border)}
+.term-entry p,.term-empty{margin:0;overflow-wrap:anywhere}
+.term-entry .also{grid-column:1/-1;overflow-wrap:anywhere}
+.term-entry p{grid-column:1/-1;white-space:pre-wrap}
+.term-entry b{align-self:center;overflow-wrap:anywhere}
+.term-known{border:0;border-radius:5px;background:var(--muted);color:inherit;padding:4px 10px;font:inherit;cursor:pointer}
+.term-known[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+.term-known:focus-visible,#terms .also a:focus-visible{outline:none;box-shadow:0 0 0 2px #2563eb}
+.term-empty{padding-top:12px;color:var(--muted-foreground)}
 .prow{display:flex;gap:8px;align-items:baseline;padding:5px 12px 5px 26px;cursor:pointer}
 .prow:hover{background:var(--accent,#f5f5f5);color:var(--accent-foreground,#171717)}
 .prow b{font-family:var(--font-mono,monospace);font-size:12px;white-space:nowrap}
@@ -158,9 +171,9 @@ summary i.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-
   <div class="cap" id="cap" aria-live="polite"></div>
   <div class="tools"><div class="lens" id="lens"></div><div class="play"><button id="stepPrev"></button><button class="main" id="go"></button><button id="stepNext"></button></div></div>
  </div>
- <div class="tabs"><span id="collect"></span><div class="seg"><button data-t="g" class="on"></button><button data-t="p"></button></div></div>
- <div id="groups"></div><div id="parts" hidden></div>
+ <div class="tabs"><span id="collect"></span><div class="seg"><button data-t="g" class="on"></button><button data-t="p"></button><button data-t="t"></button></div></div>
+ <div id="groups"></div><div id="parts" hidden></div><div id="terms" hidden></div>
 </div>
-<div id="identity-tip" aria-hidden="true" hidden></div>
+<div id="node-tip" aria-hidden="true" hidden></div>
 <script type="module" src="./panel.js"></script>
 </body></html>
