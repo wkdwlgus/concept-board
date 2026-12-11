@@ -26,7 +26,8 @@ export type PanelView = Payload & {
   parts: { kind: PartKind; n: number }[]
   rejected: { name: string; errors: string[] }[]
 }
-export type Page = Payload & { items: DiagramRef[]; keys: string[]; next: number | null }
+export type TermEntry = { term: string; means: string; source: DiagramRef }
+export type Page = Payload & { items: DiagramRef[]; keys: string[]; next: number | null; terms?: TermEntry[] }
 
 const STALE_MS = 7 * 24 * 60 * 60 * 1000
 // board.get · board.page 답은 1 MiB 가 한도다. 한 쪽은 이만큼 차면 끊는다(한 그림은 커도 약 60 KB 라 넘쳐도 한참 아래).
@@ -139,10 +140,20 @@ export function buildView(board: Board, rejected: PanelView['rejected'], nowMs: 
   return { ...p, total: ix.desc.length, now: now.map((f) => f.id), focus: fv.focus, hard, sessions, parts, rejected }
 }
 
-/** 묶음의 offset 부터 한 쪽. group: hard · s:<세션> · p:<부품 종류> · d:<그림 id>. 모르는 묶음은 빈 쪽. */
+/** 묶음의 offset 부터 한 쪽. group: terms · hard · s:<세션> · p:<부품 종류> · d:<그림 id>. 모르는 묶음은 빈 쪽. */
 export function buildPage(board: Board, group: string, offset: number): Page {
   const ix = indexOf(board)
   const { p, addCard, addDiagram } = bag(board, ix)
+  if (group === 'terms') {
+    const latest = new Map<string, TermEntry>()
+    for (const f of ix.desc) for (const entry of f.terms ?? []) {
+      const term = entry.term.trim()
+      if (!latest.has(term)) latest.set(term, { term, means: entry.means.trim(), source: ref(f) })
+    }
+    const list = [...latest.values()].sort((a, b) => a.term.localeCompare(b.term, 'ko'))
+    const { taken, next } = fill(list, offset, bytes)
+    return { ...p, items: [], keys: [], terms: taken, next }
+  }
   if (group.startsWith('p:')) {
     const { taken, next } = fill(partKeys(board, group.slice(2)), offset, addCard)
     return { ...p, items: [], keys: taken, next }

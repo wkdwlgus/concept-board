@@ -265,3 +265,19 @@ describe('buildPage', () => {
     expect(buildPage(many, 's:m', 24).items).toHaveLength(6)
   })
 })
+
+test('용어는 세션을 넘어 최신 뜻과 출처를 한 쪽씩 보여 준다', () => {
+  const earlier = d({ id: 'a', session: '전 세션', v: 2, createdAt: at(8),
+    terms: [{ term: ' PreToolUse ', means: '이전 뜻' }, { term: 'SessionStart', means: '세션 시작 훅' }] })
+  const recent = d({ id: 'b', session: '새 세션', v: 2, createdAt: at(1), title: '플러그인 구성',
+    terms: [{ term: 'PreToolUse', means: '도구 호출 전 훅' }] })
+  const board = boardOf(recent, earlier)
+  expect(buildPage(board, 'terms', 0)).toMatchObject({
+    diagrams: {}, next: null, terms: [
+      { term: 'PreToolUse', means: '도구 호출 전 훅', source: { id: 'b', title: '플러그인 구성' } },
+      { term: 'SessionStart', means: '세션 시작 훅', source: { id: 'a' } },
+    ],
+  })
+  expect(buildPage(board, 'terms', 1).terms?.map((x) => x.term)).toEqual(['SessionStart'])
+  expect(buildPage(board, 'd:a', 0).diagrams.a).toBeDefined()
+})
