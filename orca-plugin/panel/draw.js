@@ -108,7 +108,8 @@ export function drawDiagram(svg, d, look) {
       g.append(p.diamond ? mk('polygon', { ...a, points: diamond.map((q) => q.join(',')).join(' ') }) : mk('rect', { ...a, x: left, y: top, width: p.w, height: p.h, rx: 9 }))
     }
     // 강조 테두리: 평소에는 굵기 0, 올리면 · 고르면 · 재생 중이면 CSS 가 굵게 한다(배치는 그대로)
-    const ring = { class: 'ring', stroke: c, fill: 'none' }
+    if (p.fullSub) g.setAttribute('data-full-sub', p.fullSub)
+    const ring = { class: 'ring', stroke: c, fill: p.fullSub ? 'transparent' : 'none' }
     g.append(p.diamond ? mk('polygon', { ...ring, points: diamond.map((q) => q.join(',')).join(' ') }) : mk('rect', { ...ring, x: left, y: top, width: p.w, height: p.h, rx: 9 }))
     const ink = chalk ? CHALK_BG : '#fff'
     if (v5) {

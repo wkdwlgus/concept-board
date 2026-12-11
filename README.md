@@ -41,6 +41,8 @@ Each box represents a step or a component such as a tool, hook, script or file. 
 - its path
 - what the description is based on
 
+Hover over a box with a truncated description for about 0.3 seconds to see the full line.
+
 Expanding a row highlights its box and the connected boxes. Diagrams reuse the same card for the same component.
 
 ![Clicking a row expands it and dims every box not connected to it](docs/media/list.gif)

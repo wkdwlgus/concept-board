@@ -38,6 +38,7 @@ body{margin:0;padding:12px;background:var(--background,#fff);color:var(--foregro
 /* 그림 칸: 폭과 높이에 맞춰 비율을 지키며 커지고 작아진다. 글자가 하한보다 작아질 만큼이면 줄이지 않고 칸 안에서 스크롤한다(panel.js fit) */
 #main{overflow:auto;border-radius:8px}
 #main svg{display:block;margin:0 auto}
+#identity-tip{position:fixed;z-index:11;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 12px));padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--popover);color:var(--popover-foreground);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
 #main svg.st-chalk{background:var(--chalk);border-radius:8px}
 #main:focus-visible{outline:2px solid var(--ring,#a3a3a3);outline-offset:2px}
 #main.full{position:fixed;inset:0;z-index:10;margin:0;padding:12px;background:var(--card,#fff);height:auto!important}
@@ -160,5 +161,6 @@ summary i.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-
  <div class="tabs"><span id="collect"></span><div class="seg"><button data-t="g" class="on"></button><button data-t="p"></button></div></div>
  <div id="groups"></div><div id="parts" hidden></div>
 </div>
+<div id="identity-tip" aria-hidden="true" hidden></div>
 <script type="module" src="./panel.js"></script>
 </body></html>

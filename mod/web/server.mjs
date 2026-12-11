@@ -995,10 +995,10 @@ async function main(cmd) {
         focusFile: join7(home, "focus.json"),
         usageDir: join7(home, "usage"),
         panelDir: fileURLToPath(new URL("./panel/", import.meta.url)),
-        version: "8276a9bf8853",
+        version: "1e3e38535a19",
         log
       });
-      log(`\uC2DC\uC791 ${s.url} (\uD310 ${"8276a9bf8853"})`);
+      log(`\uC2DC\uC791 ${s.url} (\uD310 ${"1e3e38535a19"})`);
       await s.closed;
       log("\uB05D");
       return 0;
@@ -1009,7 +1009,7 @@ async function main(cmd) {
     }
   }
   if (cmd === "ensure") {
-    const r = await ensure(port, "8276a9bf8853", {
+    const r = await ensure(port, "1e3e38535a19", {
       hello,
       quit,
       start: () => spawn(process.execPath, [self, "serve"], { detached: true, stdio: "ignore", windowsHide: true }).unref(),
