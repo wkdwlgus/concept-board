@@ -234,6 +234,32 @@ test('invalid submission is denied with fix lines', async ($, on) => {
   expect(w.inbox()).toEqual([])
 })
 
+test('도구 훅 이름에 뜻을 붙여야 제출하고 파일에 저장한다', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await $.turn.start({ text: '', turnId: 't1' })
+  const input = {
+    title: '플러그인 구성',
+    nodes: [
+      { id: 'old', kind: '단계', label: 'PreToolUse 빼기' },
+      { id: 'keep', kind: '단계', label: 'SessionStart 유지', does: 'GitLab MR CI Claude' },
+    ],
+    edges: [{ from: 'old', to: 'keep' }],
+  }
+  const denied = await $.tool.call({ tool: TOOL, ...input })
+  expect(denied.deny).toContain('PreToolUse: 뜻이 없다. terms 에 적어라\nSessionStart: 뜻이 없다. terms 에 적어라')
+  expect(w.inbox()).toEqual([])
+  expect((await $.tool.call({ tool: TOOL, ...input, nodes: [{ id: 'n', kind: '단계', label: 'GitLab MR CI Claude' }], edges: [] })).result).toBe('저장됨')
+  const terms = [
+    { term: ' PreToolUse ', means: ' Claude가 도구를 부르기 직전에 실행하는 훅. ' },
+    { term: 'SessionStart', means: 'Claude 세션이 시작될 때 실행하는 훅.' },
+  ]
+  expect((await $.tool.call({ tool: TOOL, ...input, terms })).result).toBe('저장됨')
+  expect(w.saved().find((f) => f.id === 't1-2')).toMatchObject({ v: 2, terms: [
+    { term: 'PreToolUse', means: 'Claude가 도구를 부르기 직전에 실행하는 훅.' }, terms[1],
+  ] })
+})
+
 test('numbers only accepted submissions', async ($, on) => {
   const w = world(on)
   await start($)

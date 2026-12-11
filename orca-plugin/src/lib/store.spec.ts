@@ -100,7 +100,7 @@ describe('store', () => {
       await writeFile(join(dir, 'diagrams', '.x.json'), JSON.stringify(file('dot')))
       await writeFile(join(dir, 'diagrams', 'x.json.tmp'), JSON.stringify(file('tmp')))
       await writeFile(join(dir, 'diagrams', 'broken.json'), '{')
-      await writeFile(join(dir, 'diagrams', 'bad.json'), JSON.stringify({ ...file('bad'), v: 2 }))
+      await writeFile(join(dir, 'diagrams', 'bad.json'), JSON.stringify({ ...file('bad'), v: 3 }))
       const got = await refreshBoard(dir, mine)
       expect(got).toEqual(theirs)
       expect(got.diagrams.a).toBe(mine.diagrams.a) // 아는 그림은 다시 읽지 않는다

@@ -1,6 +1,6 @@
 {
   "name": "concept-board",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "개념 질문 턴에 그림을 강제하고 그림 제출 도구를 준다",
   "author": {
     "name": "wkdwlgus"

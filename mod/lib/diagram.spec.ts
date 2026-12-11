@@ -10,7 +10,7 @@ import {
   type DiagramMeta,
 } from './diagram.ts'
 
-const inputOf = (f: any) => ({ title: f.title, nodes: f.nodes, edges: f.edges })
+const inputOf = (f: any) => ({ title: f.title, nodes: f.nodes, edges: f.edges, ...f.terms !== undefined && { terms: f.terms } })
 const first = cases.cases[0].file as any
 const META: DiagramMeta = {
   id: first.id,
@@ -338,7 +338,7 @@ describe('file helpers', () => {
   test('buildDiagramFile puts v and meta first and keeps input', () => {
     const f = buildDiagramFile(inputOf(first) as any, META)
     expect(Object.keys(f)).toEqual(['v', 'id', 'session', 'sessionKind', 'workspacePath', 'project', 'createdAt', 'turnId', 'reask', 'via', 'title', 'nodes', 'edges'])
-    expect(f).toEqual(first)
+    expect(f).toEqual({ ...first, v: 2 })
     expect(f.edges).toEqual(first.edges)
   })
   test('buildDiagramFile fills missing edges and drops stray meta keys', () => {
@@ -350,7 +350,7 @@ describe('file helpers', () => {
   })
   test('built file keeps its meta values', () => {
     const meta: DiagramMeta = { id: 'i', session: 's', sessionKind: 'bot', workspacePath: 'w', project: 'p', createdAt: 'c', turnId: 't', reask: true, via: 'fallback' }
-    expect(buildDiagramFile(inputOf(first) as any, meta)).toMatchObject({ v: 1, ...meta })
+    expect(buildDiagramFile(inputOf(first) as any, meta)).toMatchObject({ v: 2, ...meta })
   })
 })
 
@@ -364,6 +364,10 @@ describe('DIAGRAM_INPUT_SCHEMA', () => {
       required: ['title', 'nodes'],
       properties: {
         title: s(40),
+        terms: {
+          type: 'array', maxItems: 40,
+          items: { type: 'object', additionalProperties: false, required: ['term', 'means'], properties: { term: s(60), means: s(200) } },
+        },
         nodes: {
           type: 'array',
           minItems: 1,
@@ -418,5 +422,68 @@ describe('DIAGRAM_INPUT_SCHEMA', () => {
           ]
         : []
     expect(walk(DIAGRAM_INPUT_SCHEMA, '$')).toEqual([])
+  })
+})
+
+describe('용어 검사', () => {
+  const coverage = (line: string, terms?: unknown) => checkDiagramInput({
+    title: '코드식 이름',
+    nodes: [{ id: 'x', label: '단계', kind: '단계', does: line }],
+    terms,
+  })
+  const missing = (name: string) => `${name}: 뜻이 없다. terms 에 적어라`
+
+  test.each(['PreToolUse', 'onStart', 'HTTPServer', 'read_file', 'MAX_SIZE', 'mcp__board__submit', 'board.get', 'board.ioMethod', 'run()', 'fs.open()'])(
+    '%s 의 뜻이 없으면 되돌린다', (name) => expect(coverage(`이름: ${name}.`)).toEqual([missing(name)]),
+  )
+  test('붙여 쓴 한국어·콜론·마침표·반복과 대소문자를 처리한다', () => {
+    expect(coverage('PreToolUse:호출. SessionStart에서 PreToolUse도 사용. PreToolUse:call')).toEqual([
+      missing('PreToolUse'), missing('SessionStart'),
+    ])
+    expect(coverage('PreToolUse', [{ term: 'preToolUse', means: '도구 전' }])).toEqual([missing('PreToolUse')])
+    expect(coverage('...SessionStart...')).toEqual([missing('SessionStart')])
+  })
+  test('제품명·흔한 약어·보통 낱말·파일·경로·URL 은 그대로 쓴다', () => {
+    expect(coverage('GitLab GitHub JavaScript TypeScript PowerShell OpenAI ChatGPT macOS VSCode')).toEqual([])
+    expect(coverage('Claude MR CI API4 hook serviceHook://example.kr/PreToolUse C:/PreToolUse config.yml')).toEqual([])
+    expect(coverage('project.cfg.json C:/repo/PreToolUse D:\\src\\PreToolUse ./src/SessionStart pre-commit')).toEqual([])
+  })
+  test('상자 id·그림 제목·화살표 글에는 뜻을 강제하지 않는다', () => {
+    expect(checkDiagramInput({
+      title: 'ReadFile', nodes: [{ id: 'my_node', label: '단계', kind: '단계' }],
+      edges: [{ from: 'my_node', to: 'my_node', label: 'run()' }],
+    })).toEqual([])
+  })
+  test('부품의 문자열과 배열 칸을 모두 본다', () => {
+    const part = { key: 'BindKey', is: 'PartIdentity', who: 'ReadFile', io: ['GetInput', 'SetOutput'],
+      me: 'TakeAction', when: 'RunTask', where: ['ModuleRoot'], src: 'WorkerEntry' }
+    expect(checkDiagramInput({ title: '부품', nodes: [{ id: 'x', label: 'PartLabel', kind: '모드', part }] }))
+      .toEqual(['PartLabel', 'BindKey', 'PartIdentity', 'ReadFile', 'GetInput', 'SetOutput', 'TakeAction',
+        'RunTask', 'ModuleRoot', 'WorkerEntry'].map(missing))
+  })
+  test('빈 목록과 한도 40개를 허용하고 41개에서 원소 검사를 멈춘다', () => {
+    expect(coverage('단계', [])).toEqual([])
+    expect(coverage('단계', Array.from({ length: 40 }, (_, i) => ({ term: '용어' + i, means: '뜻' })))).toEqual([])
+    expect(coverage('단계', Array(41).fill(null))).toEqual(['terms: 40개 이하여야 한다 (지금 41개)'])
+  })
+  test('누락·비문자·공백·한도와 모르는 칸을 확인한다', () => {
+    expect(coverage('단계', [null, {}, { term: 0, means: false }, { term: '', means: '   ', other: 0 },
+      { term: '글'.repeat(61), means: '뜻'.repeat(201) }])).toEqual([
+      'terms[0]: 객체여야 한다',
+      'terms[1].term: 없다', 'terms[1].means: 없다',
+      'terms[2].term: 글이어야 한다', 'terms[2].means: 글이어야 한다',
+      'terms[3].term: 없다', 'terms[3].means: 없다', 'terms[3].other: 모르는 칸이다',
+      'terms[4].term: 60자 이하여야 한다 (지금 61자)', 'terms[4].means: 200자 이하여야 한다 (지금 201자)',
+    ])
+    expect(coverage('단계', [{ term: '글'.repeat(60), means: '뜻'.repeat(200) }])).toEqual([])
+  })
+  test('빈 뜻은 이름을 설명한 것으로 세지 않고 공백을 뺀 같은 이름은 한 번만 쓴다', () => {
+    expect(coverage('PreToolUse', [{ term: 'PreToolUse', means: ' ' }])).toEqual(['terms[0].means: 없다', missing('PreToolUse')])
+    expect(coverage('PreToolUse', [{ term: ' PreToolUse ', means: '도구 전' }, { term: 'PreToolUse', means: '다른 뜻' }]))
+      .toEqual(['terms[1].term: 겹친다 ("PreToolUse")'])
+  })
+  test('잘못된 상자 종류에서는 용어 검사까지 하지 않는다', () => {
+    expect(checkDiagramInput({ title: '그림', nodes: [{ id: 'x', label: 'PreToolUse', kind: '기타' }] }))
+      .toEqual(['nodes[0].kind: 정해진 종류가 아니다 ("기타")'])
   })
 })

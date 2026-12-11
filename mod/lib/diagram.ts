@@ -1,4 +1,4 @@
-// 그림 형식 v1 (docs/format-v1.md 3·4절). Node API 와 claude-code import 금지: 모드 엔진이 Node 없이 읽는다.
+// 그림 형식 v1 (docs/format-v2.md 3·4절). Node API 와 claude-code import 금지: 모드 엔진이 Node 없이 읽는다.
 
 const NON_PART_KINDS = ['단계', '판단', '결과'] as const
 const PART_KIND_LIST = ['MCP 도구', '스킬', '훅', '모드', '스크립트', '파일', '도구', '시험', '에이전트'] as const
@@ -22,7 +22,8 @@ export type DiagramPart = {
 }
 export type DiagramNode = { id: string; label: string; kind: Kind; part?: DiagramPart; does?: string }
 export type DiagramEdge = { from: string; to: string; label?: string }
-export type DiagramInput = { title: string; nodes: DiagramNode[]; edges: DiagramEdge[] }
+export type DiagramTerm = { term: string; means: string }
+export type DiagramInput = { title: string; nodes: DiagramNode[]; edges: DiagramEdge[]; terms?: DiagramTerm[] }
 export type DiagramMeta = {
   id: string
   session: string
@@ -34,7 +35,7 @@ export type DiagramMeta = {
   reask: boolean
   via: 'agent' | 'fallback'
 }
-export type DiagramFile = { v: 1 } & DiagramMeta & DiagramInput
+export type DiagramFile = { v: 2 } & DiagramMeta & DiagramInput
 
 const MAX = {
   title: 40,
@@ -47,6 +48,7 @@ const MAX = {
   where: 6,
   whereItem: 60,
   edgeLabel: 12,
+  terms: 40,
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> =>
@@ -160,7 +162,58 @@ function checkEdge(errs: string[], e: unknown, i: number, ids: Set<string> | nul
   unknownKeys(errs, `${p}.`, e, ['from', 'to', 'label'])
 }
 
-// 에이전트가 넘기는 세 칸(title, nodes, edges)만 본다. 모르는 칸(모드가 채우는 칸 포함)은 맨 끝에 적는다.
+// 제품명은 모양만 보면 코드 이름과 같으므로 자주 나오는 이름을 뺀다.
+const PRODUCTS = new Set(['GitLab', 'GitHub', 'JavaScript', 'TypeScript', 'PowerShell', 'OpenAI', 'ChatGPT', 'macOS', 'VSCode'])
+const CODE = /[a-z][A-Z]|[A-Z]{3}[a-z]|[a-zA-Z0-9]_+[a-zA-Z0-9]|\.[a-zA-Z_]|\(\)/
+const FILE_OR_DOMAIN = /\.(?:com|org|net|io|dev|md|txt|json|ya?ml|toml|js|jsx|ts|tsx|py|sh|ps1|html|css|exe|log)$/i
+
+function checkTerms(errs: string[], raw: unknown): Set<string> {
+  const defined = new Set<string>()
+  if (raw === undefined) return defined
+  if (!Array.isArray(raw)) {
+    errs.push('terms: 배열이어야 한다')
+    return defined
+  }
+  if (raw.length > MAX.terms) {
+    errs.push(`terms: ${MAX.terms}개 이하여야 한다 (지금 ${raw.length}개)`)
+    return defined
+  }
+  raw.forEach((entry, i) => {
+    const p = `terms[${i}]`
+    if (!isObject(entry)) {
+      errs.push(`${p}: 객체여야 한다`)
+      return
+    }
+    const term = typeof entry.term === 'string' ? entry.term.trim() : entry.term
+    const means = typeof entry.means === 'string' ? entry.means.trim() : entry.means
+    const termOk = text(errs, `${p}.term`, term, MAX.key, true)
+    const meansOk = text(errs, `${p}.means`, means, MAX.line, true)
+    if (termOk && meansOk) {
+      if (defined.has(term as string)) errs.push(`${p}.term: 겹친다 (${JSON.stringify(term)})`)
+      defined.add(term as string)
+    }
+    unknownKeys(errs, `${p}.`, entry, ['term', 'means'])
+  })
+  return defined
+}
+
+function checkTermCoverage(errs: string[], nodes: DiagramNode[], defined: Set<string>) {
+  const missing = new Set<string>()
+  for (const { label, does, part } of nodes) {
+    for (const line of [label, does, ...Object.values(part ?? {}).flat()]) {
+      // 절대/상대 경로와 URL 은 전체를 잡아 건너뛴다. 끝의 마침표는 문장 부호다.
+      for (const token of String(line).matchAll(/[A-Za-z_./\\][A-Za-z0-9_./\\-]*(?::[/\\][A-Za-z0-9_./\\-]*)?(?:\(\))?/g)) {
+        const name = token[0].replace(/^\.+|\.+$/g, '')
+        if (!/[/\\-]/.test(name) && CODE.test(name) && !FILE_OR_DOMAIN.test(name) && !PRODUCTS.has(name) && !defined.has(name)) {
+          missing.add(name)
+        }
+      }
+    }
+  }
+  for (const name of missing) errs.push(`${name}: 뜻이 없다. terms 에 적어라`)
+}
+
+// 모르는 칸(모드가 채우는 칸 포함)은 맨 끝에 적는다.
 export function checkDiagramInput(input: unknown): string[] {
   if (!isObject(input)) return ['입력: 객체여야 한다']
   const errs: string[] = []
@@ -186,13 +239,15 @@ export function checkDiagramInput(input: unknown): string[] {
     errs.push(`edges: ${MAX.edges}개 이하여야 한다 (지금 ${edges.length}개)`)
   else edges.forEach((e, i) => checkEdge(errs, e, i, ids))
 
-  unknownKeys(errs, '', input, ['title', 'nodes', 'edges'])
+  const defined = checkTerms(errs, input.terms)
+  if (ids !== null) checkTermCoverage(errs, nodes as DiagramNode[], defined)
+  unknownKeys(errs, '', input, ['title', 'nodes', 'edges', 'terms'])
   return errs
 }
 
 export function buildDiagramFile(input: DiagramInput, meta: DiagramMeta): DiagramFile {
   return {
-    v: 1,
+    v: 2,
     id: meta.id,
     session: meta.session,
     sessionKind: meta.sessionKind,
@@ -205,6 +260,7 @@ export function buildDiagramFile(input: DiagramInput, meta: DiagramMeta): Diagra
     title: input.title,
     nodes: input.nodes,
     edges: input.edges ?? [],
+    ...input.terms && { terms: input.terms.map(({ term, means }) => ({ term: term.trim(), means: means.trim() })) },
   }
 }
 
@@ -220,6 +276,16 @@ export const DIAGRAM_INPUT_SCHEMA: Record<string, unknown> = {
   required: ['title', 'nodes'],
   properties: {
     title: str(MAX.title),
+    terms: {
+      type: 'array',
+      maxItems: MAX.terms,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['term', 'means'],
+        properties: { term: str(MAX.key), means: str(MAX.line) },
+      },
+    },
     nodes: {
       type: 'array',
       minItems: 1,
